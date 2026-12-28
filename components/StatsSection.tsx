@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 interface StatItem { value: number; suffix: string; label: string; }
 
 const DEFAULT_STATS: StatItem[] = [
-  { value: 50000, suffix: '+', label: 'Happy Customers' },
+  { value: 20000, suffix: '+', label: 'Happy Customers' },
   { value: 12,    suffix: '+', label: 'Years of Excellence' },
-  { value: 5000,  suffix: '+', label: 'Products Available' },
-  { value: 64,    suffix: '',  label: 'Districts Covered' },
+  { value: 500,   suffix: '+', label: 'Products Available' },
+  { value: 64,    suffix: '',  label: 'Districts Delivery & Service' },
 ];
 const DEFAULT_BG = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&q=80';
 

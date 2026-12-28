@@ -8,8 +8,8 @@ const DEFAULTS = {
   stats: [
     { value: 50000, suffix: '+', label: 'Happy Customers' },
     { value: 12,    suffix: '+', label: 'Years of Excellence' },
-    { value: 5000,  suffix: '+', label: 'Products Available' },
-    { value: 64,    suffix: '',  label: 'Districts Covered' },
+    { value: 500,  suffix: '+', label: 'Products Available' },
+    { value: 64,    suffix: '',  label: 'Districts Delivery & Service' },
   ],
 };
 
