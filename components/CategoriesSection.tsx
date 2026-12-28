@@ -43,16 +43,16 @@ export default function CategoriesSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {categories.map((cat, i) => (
-            <div key={cat._id} className={`reveal delay-${(i % 4) * 100} ${i === 0 ? 'md:row-span-2' : ''}`}>
-              <Link href={`/category/${cat.slug}`} className="block h-full">
-                <Card3D className="group relative overflow-hidden rounded-2xl bg-t-card cursor-pointer h-full" intensity={8}>
-                  <div className={`img-zoom ${i === 0 ? 'h-96 md:h-full min-h-[400px]' : 'h-56'}`}>
+            <div key={cat._id} className={`reveal delay-${(i % 4) * 100}`}>
+              <Link href={`/category/${cat.slug}`} className="block w-full">
+                <Card3D className="group relative overflow-hidden rounded-2xl bg-t-card cursor-pointer w-full" intensity={8}>
+                  <div className="img-zoom aspect-[4/5] w-full">
                     <img
                       src={cat.image}
                       alt={cat.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-center"
                       onError={(e) => { (e.target as HTMLImageElement).src = `https://images.unsplash.com/photo-1618221469555-7f3ad97540d6?w=800&q=80`; }}
                     />
                   </div>
@@ -61,9 +61,9 @@ export default function CategoriesSection() {
 
                   <div className="absolute bottom-0 left-0 right-0 p-6 card-3d-inner">
                     <p className="text-[#c9a96e] text-xs tracking-widest uppercase mb-1">{cat.description}</p>
-                    <div className="flex items-end justify-between">
-                      <h3 className="text-t-primary font-bold text-2xl">{cat.name}</h3>
-                      <div className="w-9 h-9 rounded-full border border-[#c9a96e]/40 flex items-center justify-center text-[#c9a96e] group-hover:bg-[#c9a96e] group-hover:text-black transition-all duration-300">
+                    <div className="flex items-end justify-between gap-3">
+                      <h3 className="text-t-primary font-bold text-2xl leading-tight">{cat.name}</h3>
+                      <div className="w-9 h-9 shrink-0 rounded-full border border-[#c9a96e]/40 flex items-center justify-center text-[#c9a96e] group-hover:bg-[#c9a96e] group-hover:text-black transition-all duration-300">
                         <ArrowRight size={14} />
                       </div>
                     </div>
