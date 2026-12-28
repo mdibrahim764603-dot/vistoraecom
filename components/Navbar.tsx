@@ -8,9 +8,12 @@ import { useCart } from '@/lib/store/cart';
 const navLinks = [
   { label: 'New Arrivals', href: '/products' },
   { label: 'Bathware',     href: '/category/bathware' },
-  { label: 'Kitchenware', href: '/category/kitchenware' },
+  { label: 'Kitchenware',  href: '/category/kitchenware' },
   { label: 'Tiles',        href: '/category/tiles' },
+  { label: 'Upcoming',     href: '/upcoming' },
   { label: 'Services',     href: '/services' },
+  { label: 'Blogs',        href: '/blogs' },
+  { label: 'News and PR',  href: '/news-and-pr' },
   { label: 'About',        href: '/about' },
 ];
 
@@ -38,14 +41,13 @@ export default function Navbar() {
 
   return (
     <>
-      
       <nav
         className={`sticky top-0 inset-x-0 z-50 w-full transition-all duration-500 ${
           scrolled ? 'glass shadow-2xl' : 'bg-t-bg/90 backdrop-blur-sm'
         }`}
       >
         <div className="w-full px-6 flex items-center justify-between h-20 bg-[color:var(--t-border)]">
-          <Link href="/" className="flex items-center group">
+          <Link href="/" className="flex items-center group shrink-0">
             {logo ? <img src={logo} alt="VISTORA Sanitary Ware" className="h-16 w-auto object-contain max-w-[180px]" /> : <>
               <img src="/logo-dark-trimmed.png" alt="VISTORA Sanitary Ware" style={{ mixBlendMode: 'screen' }} className="h-16 w-auto object-contain max-w-[180px] hidden dark:block" />
               <img src="/logo-light-trimmed.png" alt="VISTORA Sanitary Ware" className="h-16 w-auto object-contain max-w-[180px] block dark:hidden" />
@@ -53,14 +55,14 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-4 lg:gap-8">
+          <div className="hidden lg:flex items-center gap-4 xl:gap-6">
             {navLinks.map((l) => {
               const active = pathname === l.href || pathname.startsWith(l.href + '/');
               return (
                 <Link
                   key={l.label}
                   href={l.href}
-                  className={`text-[15px] lg:text-base font-semibold tracking-wide transition-colors duration-200 relative group ${
+                  className={`text-sm xl:text-[15px] font-semibold tracking-wide whitespace-nowrap transition-colors duration-200 relative group ${
                     active ? 'text-[#c9a96e]' : 'text-t-primary hover:text-[#c9a96e]'
                   }`}
                 >
@@ -71,7 +73,7 @@ export default function Navbar() {
             })}
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 shrink-0">
             <button onClick={() => setSearchOpen(!searchOpen)} className="text-t-primary hover:text-[#c9a96e] transition-colors p-2">
               <Search size={18} />
             </button>
@@ -83,7 +85,7 @@ export default function Navbar() {
                 </span>
               )}
             </Link>
-            <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden text-t-primary hover:text-[#c9a96e] p-2">
+            <button onClick={() => setMenuOpen(!menuOpen)} className="lg:hidden text-t-primary hover:text-[#c9a96e] p-2">
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
@@ -101,7 +103,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile menu */}
-        <div className={`md:hidden glass border-t border-t-border transition-all duration-500 overflow-hidden ${menuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+        <div className={`lg:hidden glass border-t border-t-border transition-all duration-500 overflow-hidden ${menuOpen ? 'max-h-[36rem] opacity-100' : 'max-h-0 opacity-0'}`}>
           <div className="px-6 py-4 flex flex-col gap-1">
             {navLinks.map((l) => {
               const active = pathname === l.href || pathname.startsWith(l.href + '/');
