@@ -3,28 +3,12 @@
 @tailwind utilities;
 
 /* ─── Semantic Color Tokens ─── */
-:root {
+:root,
+.dark {
   --gold: #c9a96e;
   --gold-light: #e8d5b0;
+  color-scheme: dark;
 
-  /* Light mode defaults */
-  --t-bg:        #f5f2ed;
-  --t-surface:   #ede9e3;
-  --t-card:      #ffffff;
-  --t-elevated:  #faf8f5;
-  --t-primary:   #1a1512;
-  --t-secondary: #5a5450;
-  --t-muted:     #8a8480;
-  --t-faint:     #b5b0ab;
-  --t-border:    #ddd8d2;
-  --t-shimmer-1: #e4e0da;
-  --t-shimmer-2: #d5d0ca;
-  --t-glass-bg:  rgba(0,0,0,0.025);
-  --t-glass-border: rgba(0,0,0,0.07);
-  --t-overlay:   rgba(255,255,255,0.6);
-}
-
-.dark {
   --t-bg:        #080808;
   --t-surface:   #0a0a0a;
   --t-card:      #111111;

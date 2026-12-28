@@ -8,7 +8,6 @@ import {
    SlidersHorizontal, BookOpen, Youtube, BarChart3, Wrench, Layout, PanelTop, Palette, Settings,
 } from 'lucide-react';
 import { Toast } from './ui';
-import ThemeToggle from '@/components/ThemeToggle';
 
 const NAV = [
   { href: '/admin/dashboard',    label: 'Dashboard',       Icon: LayoutDashboard   },
@@ -118,7 +117,6 @@ export default function AdminShell({
             <h1 className="text-t-secondary text-sm">{title}</h1>
           </div>
           <div className="flex items-center gap-3">
-            <ThemeToggle />
             <button
               onClick={logout}
               disabled={loggingOut}

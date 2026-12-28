@@ -40,7 +40,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.className} suppressHydrationWarning data-scroll-behavior="smooth">
+    <html lang="en" className={`${inter.className} dark`} style={{ colorScheme: 'dark' }} suppressHydrationWarning data-scroll-behavior="smooth">
       <body className="antialiased bg-t-bg text-t-primary transition-colors duration-300">
         <ThemeProvider>
           <FacebookPixel />

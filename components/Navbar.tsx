@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search, ShoppingBag, Menu, X } from 'lucide-react';
 import { useCart } from '@/lib/store/cart';
-import ThemeToggle from '@/components/ThemeToggle';
 
 const navLinks = [
   { label: 'New Arrivals', href: '/products' },
@@ -76,7 +75,6 @@ export default function Navbar() {
             <button onClick={() => setSearchOpen(!searchOpen)} className="text-t-primary hover:text-[#c9a96e] transition-colors p-2">
               <Search size={18} />
             </button>
-            <ThemeToggle />
             <Link href="/cart" className="text-t-primary hover:text-[#c9a96e] transition-colors p-2 relative">
               <ShoppingBag size={18} />
               {count > 0 && (
@@ -122,7 +120,6 @@ export default function Navbar() {
                 </Link>
               );
             })}
-            <ThemeToggle />
             <Link
               href="/cart"
               onClick={() => setMenuOpen(false)}
