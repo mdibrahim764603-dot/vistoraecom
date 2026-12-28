@@ -39,7 +39,7 @@ const PUBLIC_PREFIXES = [
 
 const PUBLIC_EXT = /\.(jpg|jpeg|png|webp|gif|svg|ico|avif|mp4|woff2?|ttf|otf)$/i;
 
-const PUBLIC_PAGES = ['/', '/products', '/cart', '/checkout', '/order-success', '/login', '/register', '/about', '/services', '/our-story'];
+const PUBLIC_PAGES = ['/', '/products', '/cart', '/checkout', '/order-success', '/login', '/register', '/about', '/services', '/our-story', '/upcoming', '/blogs', '/news-and-pr'];
 
 async function verifyToken(token: string, key: Uint8Array) {
   try { await jwtVerify(token, key); return true; } catch { return false; }
