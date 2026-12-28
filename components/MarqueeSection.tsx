@@ -28,16 +28,19 @@ export default function MarqueeSection() {
 
   if (!enabled) return null;
 
-  const doubled = [...items, ...items];
+  const baseItems = items.length < 8 ? [...items, ...items] : items;
+  const doubled = [...baseItems, ...baseItems];
 
   const itemEl = (item: MarqueeItem, i: number) => {
     const inner = (
       <>
-        {item.name}
-        <span className="w-1 h-1 rounded-full bg-[#c9a96e]/30 inline-block" />
+        <span className="text-t-primary group-hover:text-[#c9a96e] transition-colors duration-300">
+          {item.name}
+        </span>
+        <span className="w-1.5 h-1.5 rounded-full bg-[#c9a96e] shadow-[0_0_8px_rgba(201,169,110,0.65)] inline-block shrink-0" />
       </>
     );
-    const base = 'text-t-faint text-sm font-bold tracking-[0.3em] uppercase hover:text-[#c9a96e] transition-colors flex items-center gap-16';
+    const base = 'group text-sm md:text-base font-semibold tracking-[0.28em] uppercase transition-colors duration-300 flex items-center gap-14';
     return item.link ? (
       <a key={i} href={item.link} className={`${base} cursor-pointer`}>{inner}</a>
     ) : (
@@ -46,9 +49,14 @@ export default function MarqueeSection() {
   };
 
   return (
-    <section className="py-8 bg-t-elevated border-y border-t-border overflow-hidden">
+    <section className="relative py-7 bg-t-elevated border-y border-[#c9a96e]/25 overflow-hidden">
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 md:w-28 bg-gradient-to-r from-t-elevated to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 md:w-28 bg-gradient-to-l from-t-elevated to-transparent z-10" />
       <div className="flex">
-        <div className="marquee-track flex gap-16 whitespace-nowrap items-center" style={{ animationDuration: `${speed}s` }}>
+        <div
+          className="marquee-track flex gap-14 whitespace-nowrap items-center hover:[animation-play-state:paused]"
+          style={{ animationDuration: `${speed}s` }}
+        >
           {doubled.map((item, i) => itemEl(item, i))}
         </div>
       </div>
