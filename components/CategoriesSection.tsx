@@ -36,7 +36,7 @@ export default function CategoriesSection() {
             <div className="line-expand h-px bg-[#c9a96e]/50" />
           </div>
           <h2 className="reveal from-up text-4xl md:text-5xl font-light text-t-primary mb-4">
-            Explore by <span className="gold-text font-bold">Category</span>
+            Joy <span className="gold-text font-bold">Bangla</span>
           </h2>
           <p className="reveal delay-200 text-t-muted max-w-xl mx-auto">
             Discover our curated range of premium home solutions, each category handpicked for quality and design excellence.
