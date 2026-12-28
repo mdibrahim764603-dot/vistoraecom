@@ -1,0 +1,2 @@
+- [Category data matching](category-data-matching.md) — match category relations and product subcategories by IDs, slugs, and display names.
+- [Meta CAPI token storage](meta-capi-token-storage.md) — enter the CAPI token in Admin Settings and keep only encrypted ciphertext in MongoDB.
