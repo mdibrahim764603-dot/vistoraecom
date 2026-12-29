@@ -117,14 +117,26 @@ export default function ProductsPage() {
                   <label className={label}>Category *</label>
                    <select value={form.category || ''} onChange={e => setForm(f => ({ ...f!, category: e.target.value, subcategory: '' }))} className={inp}>
                      <option value="">Select category</option>
-                     {categories.filter(c => !c.parentCategory).map(c => <option key={c._id} value={c.name}>{c.name}</option>)}
+                     {form.category && !categories.some(c => c.name === form.category) && (
+                       <option value={form.category}>{form.category} (current)</option>
+                     )}
+                     {categories.map(c => (
+                       <option key={c._id} value={c.name}>
+                         {c.parentCategory ? `${c.parentCategory} / ${c.name}` : c.name}
+                       </option>
+                     ))}
                    </select>
                  </div>
                  <div>
                    <label className={label}>Subcategory</label>
                    <select value={form.subcategory || ''} onChange={e => setForm(f => ({ ...f!, subcategory: e.target.value }))} className={inp}>
                      <option value="">No subcategory</option>
-                     {categories.filter(c => c.parentCategory === form?.category).map(c => <option key={c._id} value={c.name}>{c.name}</option>)}
+                     {form.subcategory && !categories.some(c => c.name === form.subcategory) && (
+                       <option value={form.subcategory}>{form.subcategory} (current)</option>
+                     )}
+                     {categories.filter(c => c.parentCategory && (!form?.category || c.parentCategory === form.category)).map(c => (
+                       <option key={c._id} value={c.name}>{c.name}</option>
+                     ))}
                    </select>
                 </div>
                 <div>

@@ -1,10 +1,16 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ShoppingCart, Package, ChevronRight } from 'lucide-react';
+import { ShoppingCart, Package, ChevronRight } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import {
+  findCategoryBySlugOrName,
+  MENU_SECTIONS,
+  normKey,
+  type CategoryDoc,
+} from '@/lib/category-hierarchy';
 
 interface Product {
   _id: string; name: string; description: string; price: number;
@@ -12,102 +18,194 @@ interface Product {
   badge?: string; featured: boolean; newArrival: boolean; inStock: boolean;
 }
 
-interface Category {
-  _id: string; name: string; slug: string; image: string; description: string; parentCategory?: string;
-}
-
 const CATEGORY_DEFAULTS: Record<string, { name: string; description: string; image: string }> = {
   bathware:     { name: 'Bathware',     description: 'Luxury bath solutions for the modern home', image: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=1200&q=80' },
-  kitchenware:  { name: 'Kitchenware', description: 'Premium kitchen essentials crafted to perfection', image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1200&q=80' },
-  tiles:        { name: 'Tiles',       description: 'Designer floor & wall tiles for every space', image: 'https://images.unsplash.com/photo-1618221469555-7f3ad97540d6?w=1200&q=80' },
-  sanitaryware: { name: 'Sanitaryware',description: 'Modern sanitary solutions built to last', image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=1200&q=80' },
-  showers:      { name: 'Showers',     description: 'Rain & steam shower systems for ultimate comfort', image: 'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?w=1200&q=80' },
-  faucets:      { name: 'Faucets',     description: 'Precision-engineered taps for every need', image: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=1200&q=80' },
+  kitchenware:  { name: 'Kitchenware',  description: 'Premium kitchen essentials crafted to perfection', image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1200&q=80' },
+  tiles:        { name: 'Tiles',        description: 'Designer floor & wall tiles for every space', image: 'https://images.unsplash.com/photo-1618221469555-7f3ad97540d6?w=1200&q=80' },
+  sanitaryware: { name: 'Sanitaryware', description: 'Modern sanitary solutions built to last', image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=1200&q=80' },
+  showers:      { name: 'Showers',      description: 'Rain & steam shower systems for ultimate comfort', image: 'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?w=1200&q=80' },
+  faucets:      { name: 'Faucets',      description: 'Precision-engineered taps for every need', image: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=1200&q=80' },
 };
 
 export default function CategoryPage() {
-  const { slug } = useParams<{ slug: string }>();
+  const params = useParams<{ slug: string }>();
+  const rawSlug = params?.slug ?? '';
+  const slug = decodeURIComponent(rawSlug);
+  const slugLower = normKey(slug);
+
   const [products, setProducts] = useState<Product[]>([]);
-  const [category, setCategory] = useState<Category | null>(null);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [selectedSubcategory, setSelectedSubcategory] = useState('');
+  const [category, setCategory] = useState<CategoryDoc | null>(null);
+  const [categories, setCategories] = useState<CategoryDoc[]>([]);
   const [priceLimits, setPriceLimits] = useState({ min: 0, max: 100000, sliderMax: 100000 });
   const [priceRange, setPriceRange] = useState({ min: 0, max: 100000 });
-  const [loading, setLoading]   = useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const defaults = CATEGORY_DEFAULTS[slug] ?? { name: slug.charAt(0).toUpperCase() + slug.slice(1), description: '', image: '' };
+  const defaults = CATEGORY_DEFAULTS[slugLower] ?? {
+    name: slug ? slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()) : 'Collection',
+    description: '',
+    image: '',
+  };
 
   useEffect(() => {
-    // Fetch category info and products in parallel
     setLoading(true);
-    setSelectedSubcategory('');
     Promise.all([
-      fetch('/api/categories').then(r => r.json()),
-      fetch(`/api/products?category=${encodeURIComponent(slug)}`).then(r => r.json()),
-    ]).then(([catData, prodData]) => {
-      const loadedCategories: Category[] = catData.success && Array.isArray(catData.data) ? catData.data : [];
-      const match = loadedCategories.find(c => c.slug.toLowerCase() === slug.toLowerCase()) ?? null;
-      const loadedProducts: Product[] = prodData.success && Array.isArray(prodData.data) ? prodData.data : [];
-      setCategories(loadedCategories);
-      setCategory(match);
-      setProducts(loadedProducts);
+      fetch('/api/categories?all=true').then((r) => r.json()),
+      fetch(`/api/products?category=${encodeURIComponent(slug)}`).then((r) => r.json()),
+    ])
+      .then(([catData, prodData]) => {
+        const loadedCategories: CategoryDoc[] =
+          catData.success && Array.isArray(catData.data) ? catData.data : [];
+        const match = findCategoryBySlugOrName(loadedCategories, slug);
+        const loadedProducts: Product[] =
+          prodData.success && Array.isArray(prodData.data) ? prodData.data : [];
 
-      const prices = loadedProducts.map(p => Number(p.price)).filter(Number.isFinite);
-      if (prices.length) {
-        const min = Math.floor(Math.min(...prices));
-        const max = Math.ceil(Math.max(...prices));
-        setPriceLimits({ min, max, sliderMax: Math.max(max, min + 1) });
-        setPriceRange({ min, max });
-      } else {
+        setCategories(loadedCategories);
+        setCategory(match);
+        setProducts(loadedProducts);
+
+        const prices = loadedProducts.map((p) => Number(p.price)).filter(Number.isFinite);
+        if (prices.length) {
+          const min = Math.floor(Math.min(...prices));
+          const max = Math.ceil(Math.max(...prices));
+          setPriceLimits({ min, max, sliderMax: Math.max(max, min + 1) });
+          setPriceRange({ min, max });
+        } else {
+          setPriceLimits({ min: 0, max: 1, sliderMax: 1 });
+          setPriceRange({ min: 0, max: 1 });
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        setProducts([]);
+        setCategories([]);
+        setCategory(null);
         setPriceLimits({ min: 0, max: 1, sliderMax: 1 });
         setPriceRange({ min: 0, max: 1 });
-      }
-      setLoading(false);
-    }).catch(() => {
-      setProducts([]);
-      setCategories([]);
-      setCategory(null);
-      setPriceLimits({ min: 0, max: 1, sliderMax: 1 });
-      setPriceRange({ min: 0, max: 1 });
-      setLoading(false);
-    });
+        setLoading(false);
+      });
   }, [slug]);
 
+  const matchedSection = MENU_SECTIONS.find((s) => s.section === slugLower);
+
   const info = {
-    name:        category?.name        ?? defaults.name,
-    description: category?.description ?? defaults.description,
-    image:       category?.image       ?? defaults.image,
+    name:        (category?.name ?? defaults.name).trim(),
+    description: category?.description || defaults.description,
+    image:
+      category?.image ||
+      (matchedSection
+        ? categories.find((c) => normKey(c.menuSection) === matchedSection.section && c.image)?.image || defaults.image
+        : defaults.image),
   };
-  const parentReferences = [info.name, category?._id, category?.slug, slug]
-    .filter((value): value is string => Boolean(value))
-    .map(value => value.toLowerCase());
-  const subcategories = categories.filter(c => parentReferences.includes(c.parentCategory?.toLowerCase() ?? ''));
-  const selectedSubcategoryItem = subcategories.find(c =>
-    c.slug.toLowerCase() === selectedSubcategory.toLowerCase() ||
-    c.name.toLowerCase() === selectedSubcategory.toLowerCase()
-  );
-  const selectedSubcategoryValues = selectedSubcategoryItem
-    ? [selectedSubcategoryItem.name, selectedSubcategoryItem.slug].map(value => value.toLowerCase())
-    : [selectedSubcategory.toLowerCase()];
+
+  // Build full dynamic breadcrumb chain: Home > Bathware > BASIN > Counter Top Basin
+  const breadcrumbs = useMemo(() => {
+    const trail: { label: string; href: string }[] = [{ label: 'Home', href: '/' }];
+    const addedKeys = new Set<string>();
+
+    if (category?.menuSection) {
+      const sec = MENU_SECTIONS.find((s) => s.section === normKey(category.menuSection));
+      if (sec && normKey(category.slug) !== sec.section && normKey(category.name) !== sec.section) {
+        trail.push({ label: sec.label, href: sec.viewAllHref });
+        addedKeys.add(sec.section);
+      }
+    }
+
+    const ancestors: CategoryDoc[] = [];
+    let current = category;
+    const seen = new Set<string>(category ? [String(category._id)] : []);
+    while (current?.parentCategory) {
+      const parent = findCategoryBySlugOrName(categories, current.parentCategory);
+      if (!parent || seen.has(String(parent._id))) break;
+      seen.add(String(parent._id));
+      ancestors.unshift(parent);
+      current = parent;
+    }
+
+    for (const anc of ancestors) {
+      const key = normKey(anc.slug);
+      if (!addedKeys.has(key)) {
+        trail.push({ label: anc.name.trim(), href: `/category/${encodeURIComponent(anc.slug)}` });
+        addedKeys.add(key);
+      }
+    }
+
+    trail.push({ label: info.name, href: `/category/${encodeURIComponent(slug)}` });
+    return trail;
+  }, [category, categories, info.name, slug]);
+
+  // Direct child categories/subcategories for sidebar navigation
+  const childCategories = useMemo(() => {
+    const menuCats = categories
+      .filter((c) => c.active !== false && c.showInMenu !== false)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
+
+    if (matchedSection && !category) {
+      return menuCats.filter((c) => {
+        const p = normKey(c.parentCategory);
+        return normKey(c.menuSection) === matchedSection.section && (!p || p === matchedSection.section);
+      });
+    }
+
+    if (category) {
+      const refs = new Set([normKey(category.name), normKey(category.slug), slugLower]);
+      return menuCats.filter((c) => {
+        if (String(c._id) === String(category._id)) return false;
+        const p = normKey(c.parentCategory);
+        return Boolean(p) && refs.has(p);
+      });
+    }
+
+    return [];
+  }, [categories, category, matchedSection, slugLower]);
+
+  // Sibling subcategories when viewing a leaf subcategory
+  const siblingCategories = useMemo(() => {
+    if (childCategories.length > 0 || !category?.parentCategory) return [];
+    const parentKey = normKey(category.parentCategory);
+    return categories
+      .filter(
+        (c) =>
+          c.active !== false &&
+          c.showInMenu !== false &&
+          normKey(c.parentCategory) === parentKey
+      )
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
+  }, [categories, category, childCategories.length]);
+
+  const sidebarItems = childCategories.length > 0 ? childCategories : siblingCategories;
+  const sidebarHeading =
+    childCategories.length > 0
+      ? matchedSection && !category
+        ? `${info.name} Categories`
+        : 'Subcategories'
+      : category?.parentCategory
+        ? `More in ${category.parentCategory}`
+        : 'Subcategories';
+
   const rangeSpan = Math.max(1, priceLimits.sliderMax - priceLimits.min);
   const minThumbPosition = ((priceRange.min - priceLimits.min) / rangeSpan) * 100;
   const maxThumbPosition = ((priceRange.max - priceLimits.min) / rangeSpan) * 100;
   const rangeStep = Math.max(1, Math.floor(rangeSpan / 500));
-  const filteredProducts = products.filter(product => {
-    const hasPrice = product.price !== undefined && product.price !== null && Number.isFinite(Number(product.price));
-    const matchesPrice = hasPrice
+
+  const filteredProducts = products.filter((product) => {
+    const hasPrice =
+      product.price !== undefined &&
+      product.price !== null &&
+      Number.isFinite(Number(product.price));
+    return hasPrice
       ? Number(product.price) >= priceRange.min && Number(product.price) <= priceRange.max
       : priceRange.min <= priceLimits.min && priceRange.max >= priceLimits.max;
-    return matchesPrice && (!selectedSubcategory || selectedSubcategoryValues.includes(product.subcategory?.toLowerCase() ?? ''));
   });
+
   const clearFilters = () => {
-    setSelectedSubcategory('');
     setPriceRange({ min: priceLimits.min, max: priceLimits.max });
   };
 
-  const addToCart = (product: Product) => {
+  const addToCart = (e: React.MouseEvent, product: Product) => {
+    e.preventDefault();
+    e.stopPropagation();
     const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-    const idx  = cart.findIndex((i: { _id: string }) => i._id === product._id);
+    const idx = cart.findIndex((i: { _id: string }) => i._id === product._id);
     if (idx > -1) cart[idx].quantity += 1;
     else cart.push({ ...product, quantity: 1 });
     localStorage.setItem('cart', JSON.stringify(cart));
@@ -118,29 +216,47 @@ export default function CategoryPage() {
     <div className="min-h-screen bg-t-bg">
       <Navbar />
 
-      {/* Hero banner — text stays white for contrast over image */}
+      {/* Breadcrumb bar */}
+      <div className="border-b border-t-border bg-t-surface/60 py-3">
+        <nav aria-label="Breadcrumb" className="max-w-7xl mx-auto px-6 flex flex-wrap items-center gap-1.5 text-xs">
+          {breadcrumbs.map((crumb, idx) => {
+            const isLast = idx === breadcrumbs.length - 1;
+            return (
+              <span key={`${crumb.href}-${idx}`} className="inline-flex items-center gap-1.5">
+                {idx > 0 && <ChevronRight size={12} className="text-t-faint" />}
+                {isLast ? (
+                  <span className="text-[#c9a96e] font-medium">{crumb.label}</span>
+                ) : (
+                  <Link href={crumb.href} className="text-t-muted hover:text-[#c9a96e] transition-colors">
+                    {crumb.label}
+                  </Link>
+                )}
+              </span>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Hero banner */}
       <div className="relative h-64 md:h-80 overflow-hidden">
         {info.image && (
           <img src={info.image} alt={info.name} className="w-full h-full object-cover" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/30" />
         <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 max-w-7xl mx-auto">
-          <Link href="/#categories" className="inline-flex items-center gap-2 text-white/50 hover:text-[#c9a96e] text-sm mb-3 transition-colors">
-            <ArrowLeft size={14} /> Back to Categories
-          </Link>
           <div className="flex items-center gap-4 mb-2">
             <div className="h-px w-8 bg-[#c9a96e]/50" />
             <span className="text-[#c9a96e] text-xs tracking-[0.3em] uppercase">Collection</span>
           </div>
-          <h1 className="text-3xl md:text-5xl font-light text-white">
-            {info.name}
-          </h1>
-          {info.description && <p className="text-white/50 mt-2 text-sm md:text-base">{info.description}</p>}
+          <h1 className="text-3xl md:text-5xl font-light text-white">{info.name}</h1>
+          {info.description && (
+            <p className="text-white/60 mt-2 text-sm md:text-base max-w-2xl">{info.description}</p>
+          )}
         </div>
       </div>
 
-      {/* Products grid */}
-      <div className="max-w-7xl mx-auto px-6 py-16">
+      {/* Products & sidebar */}
+      <div className="max-w-7xl mx-auto px-6 py-14">
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {[...Array(8)].map((_, i) => (
@@ -158,11 +274,18 @@ export default function CategoryPage() {
           <div className="text-center py-24 text-t-faint">
             <Package size={56} className="mx-auto mb-4 opacity-20" />
             <p className="text-xl mb-2">No products yet in {info.name}</p>
-            <p className="text-sm">Check back soon — new items are being added.</p>
+            <p className="text-sm mb-6">Check back soon — new items are being added.</p>
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#c9a96e] text-black text-xs font-bold uppercase tracking-wider hover:bg-[#e0c080] transition-colors"
+            >
+              Browse All Products
+            </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[250px_minmax(0,1fr)] gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-8 items-start">
             <aside className="space-y-5 lg:sticky lg:top-24">
+              {/* Price Range */}
               <section className="bg-t-card border border-t-border rounded-xl p-5">
                 <h2 className="text-t-primary text-sm font-semibold">Price Range</h2>
                 <div className="relative h-8 mt-4">
@@ -178,9 +301,9 @@ export default function CategoryPage() {
                     max={priceLimits.sliderMax}
                     step={rangeStep}
                     value={priceRange.min}
-                    onChange={event => {
+                    onChange={(event) => {
                       const value = Number(event.target.value);
-                      setPriceRange(current => ({ ...current, min: Math.min(value, current.max) }));
+                      setPriceRange((current) => ({ ...current, min: Math.min(value, current.max) }));
                     }}
                     className="price-range-input"
                     style={{ zIndex: priceRange.min > priceLimits.min + rangeSpan * 0.7 ? 5 : 3 }}
@@ -192,65 +315,67 @@ export default function CategoryPage() {
                     max={priceLimits.sliderMax}
                     step={rangeStep}
                     value={priceRange.max}
-                    onChange={event => {
+                    onChange={(event) => {
                       const value = Number(event.target.value);
-                      setPriceRange(current => ({ ...current, max: Math.max(value, current.min) }));
+                      setPriceRange((current) => ({ ...current, max: Math.max(value, current.min) }));
                     }}
                     className="price-range-input"
                     style={{ zIndex: priceRange.max < priceLimits.min + rangeSpan * 0.3 ? 5 : 4 }}
                   />
                 </div>
+                <div className="flex justify-between text-xs text-t-secondary mt-1">
+                  <span>৳{priceRange.min.toLocaleString()}</span>
+                  <span>৳{priceRange.max.toLocaleString()}</span>
+                </div>
               </section>
 
-              {subcategories.length > 0 && (
+              {/* Hierarchical Categories / Subcategories Navigation */}
+              {sidebarItems.length > 0 && (
                 <section className="bg-t-card border border-t-border rounded-xl overflow-hidden">
-                  <h2 className="text-t-primary text-sm font-semibold px-5 py-4 border-b border-t-border">Subcategory</h2>
+                  <h2 className="text-t-primary text-sm font-semibold px-5 py-4 border-b border-t-border">
+                    {sidebarHeading}
+                  </h2>
                   <div className="divide-y divide-t-border">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedSubcategory('')}
-                      aria-pressed={!selectedSubcategory}
-                      className={`w-full flex items-center justify-between gap-3 px-5 py-3 text-left text-sm transition-colors ${
-                        !selectedSubcategory ? 'text-[#c9a96e] bg-[#c9a96e]/5' : 'text-t-secondary hover:text-t-primary hover:bg-t-bg'
-                      }`}
-                    >
-                      <span>All subcategories</span>
-                      <span className="text-xs text-t-muted">{products.length}</span>
-                    </button>
-                    {subcategories.map(subcategory => {
-                      const count = products.filter(p => {
-                        const value = p.subcategory?.toLowerCase();
-                        return value === subcategory.name.toLowerCase() || value === subcategory.slug.toLowerCase();
-                      }).length;
-                      const selected = selectedSubcategory === subcategory.name;
+                    {siblingCategories.length > 0 && category?.parentCategory && (
+                      <Link
+                        href={`/category/${encodeURIComponent(
+                          findCategoryBySlugOrName(categories, category.parentCategory)?.slug ||
+                            category.parentCategory
+                        )}`}
+                        className="w-full flex items-center justify-between gap-3 px-5 py-3 text-left text-xs font-semibold tracking-wider uppercase text-[#c9a96e] hover:bg-t-bg transition-colors"
+                      >
+                        <span>All {category.parentCategory}</span>
+                        <ChevronRight size={14} />
+                      </Link>
+                    )}
+                    {sidebarItems.map((item) => {
+                      const isCurrent = normKey(item.slug) === slugLower;
                       return (
-                        <button
-                          key={subcategory._id}
-                          type="button"
-                          onClick={() => setSelectedSubcategory(selected ? '' : subcategory.name)}
-                          aria-pressed={selected}
+                        <Link
+                          key={item._id}
+                          href={`/category/${encodeURIComponent(item.slug)}`}
                           className={`w-full flex items-center justify-between gap-3 px-5 py-3 text-left text-sm transition-colors ${
-                            selected ? 'text-[#c9a96e] bg-[#c9a96e]/5' : 'text-t-secondary hover:text-t-primary hover:bg-t-bg'
+                            isCurrent
+                              ? 'text-[#c9a96e] bg-[#c9a96e]/8 font-medium'
+                              : 'text-t-secondary hover:text-t-primary hover:bg-t-bg'
                           }`}
                         >
-                          <span>{subcategory.name}</span>
-                          <span className="flex items-center gap-2 text-xs text-t-muted">
-                            {count}<ChevronRight size={14} />
-                          </span>
-                        </button>
+                          <span className="truncate">{item.name.trim()}</span>
+                          <ChevronRight size={14} className={isCurrent ? 'text-[#c9a96e]' : 'text-t-muted'} />
+                        </Link>
                       );
                     })}
                   </div>
                 </section>
               )}
 
-              {(selectedSubcategory || priceRange.min > priceLimits.min || priceRange.max < priceLimits.max) && (
+              {(priceRange.min > priceLimits.min || priceRange.max < priceLimits.max) && (
                 <button
                   type="button"
                   onClick={clearFilters}
                   className="w-full rounded-lg border border-t-border px-4 py-2.5 text-sm text-t-secondary hover:text-t-primary hover:border-[#c9a96e]/40 transition-colors"
                 >
-                  Reset filters
+                  Reset price filter
                 </button>
               )}
             </aside>
@@ -269,14 +394,24 @@ export default function CategoryPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {filteredProducts.map(p => (
-                    <Link key={p._id} href={`/products/${p._id}`} className="group bg-t-card border border-t-border rounded-2xl overflow-hidden hover:border-[#c9a96e]/20 transition-all duration-300 block">
+                  {filteredProducts.map((p) => (
+                    <Link
+                      key={p._id}
+                      href={`/products/${p._id}`}
+                      className="group bg-t-card border border-t-border rounded-2xl overflow-hidden hover:border-[#c9a96e]/20 transition-all duration-300 block"
+                    >
                       <div className="relative h-56 overflow-hidden bg-t-elevated">
                         {p.images?.[0] ? (
-                          <img src={p.images[0]} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+                          <img
+                            src={p.images[0]}
+                            alt={p.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                          />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-t-faint"><Package size={40} /></div>
+                          <div className="w-full h-full flex items-center justify-center text-t-faint">
+                            <Package size={40} />
+                          </div>
                         )}
                         {p.badge && (
                           <span className="absolute top-3 left-3 text-[10px] font-medium bg-[#c9a96e] text-black px-2.5 py-1 rounded-full tracking-wide">
@@ -292,10 +427,15 @@ export default function CategoryPage() {
 
                       <div className="p-4">
                         <h3 className="text-t-primary font-medium text-sm mb-1 line-clamp-1">{p.name}</h3>
-                        {p.description && <p className="text-t-faint text-xs mb-3 line-clamp-2">{p.description}</p>}
-                        <div className="flex items-center justify-end">
+                        {p.description && (
+                          <p className="text-t-faint text-xs mb-3 line-clamp-2">{p.description}</p>
+                        )}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[#c9a96e] font-bold text-sm">
+                            ৳{(Number(p.price) || 0).toLocaleString()}
+                          </span>
                           <button
-                            onClick={() => addToCart(p)}
+                            onClick={(e) => addToCart(e, p)}
                             className="flex items-center gap-1.5 bg-[#c9a96e]/10 hover:bg-[#c9a96e] text-[#c9a96e] hover:text-black text-xs px-3 py-1.5 rounded-lg transition-all duration-300 border border-[#c9a96e]/20 hover:border-[#c9a96e]"
                           >
                             <ShoppingCart size={12} /> Add
