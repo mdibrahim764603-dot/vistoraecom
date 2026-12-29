@@ -34,6 +34,7 @@ const DEFAULT_FEATURES = [
 ];
 
 interface ExtProduct extends Product {
+  subcategory?: string;
   descriptionDetail?: string;
   descriptionImage?: string;
   offers?: { icon: string; label: string }[];
