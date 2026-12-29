@@ -44,11 +44,11 @@ export function DesktopMegaMenu({
     >
       <div
         style={{ backgroundColor: '#0b0b0a' }}
-        className="w-full bg-[#0b0b0a] border-t border-[#c9a96e]/20 border-b border-[#c9a96e]/35 shadow-[0_32px_80px_rgba(0,0,0,0.95)] max-h-[calc(100vh-5rem)] overflow-y-auto"
+        className="w-full bg-[#0b0b0a] border-t border-[#c9a96e]/20 border-b border-[#c9a96e]/35 shadow-[0_32px_80px_rgba(0,0,0,0.95)] min-h-[480px] xl:min-h-[540px] max-h-[calc(100vh-5rem)] overflow-y-auto"
       >
-        <div className="max-w-[1720px] mx-auto px-8 xl:px-14 py-9">
+        <div className="max-w-[1400px] mx-auto px-8 py-11 xl:py-12">
           {/* Header strip */}
-          <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#c9a96e]/15">
+          <div className="flex items-center justify-between pb-5 mb-8 border-b border-[#c9a96e]/15">
             <div className="flex items-center gap-3">
               <span className="w-6 h-px bg-[#c9a96e]/70" />
               <span className="text-[#c9a96e] text-xs font-semibold tracking-[0.28em] uppercase">
@@ -66,10 +66,10 @@ export function DesktopMegaMenu({
           </div>
 
           {hasColumns ? (
-            <div className={`grid gap-8 xl:gap-12 ${hasFeatured ? 'grid-cols-12' : 'grid-cols-1'}`}>
+            <div className={`grid gap-8 ${hasFeatured ? 'grid-cols-12' : 'grid-cols-1'}`}>
               {/* Left Featured Showcase (4:5 aspect ratio VISTORA images) */}
               {hasFeatured && (
-                <div className="col-span-4 grid grid-cols-2 gap-4 xl:gap-5 items-start">
+                <div className="col-span-4 grid grid-cols-2 gap-4 items-start">
                   {data.featured.slice(0, 2).map((item) => {
                     const itemHref = item.href || `/category/${encodeURIComponent(item.slug)}`;
                     return (
@@ -104,7 +104,7 @@ export function DesktopMegaMenu({
 
               {/* Right Multi-Column Category & Subcategory Grid */}
               <div className={hasFeatured ? 'col-span-8' : 'col-span-12'}>
-                <div className={`grid ${gridColsClass} gap-x-8 xl:gap-x-10 gap-y-8`}>
+                <div className={`grid ${gridColsClass} gap-x-8 gap-y-8`}>
                   {data.columns.map((col) => {
                     const colHref = col.href || `/category/${encodeURIComponent(col.slug)}`;
                     return (
@@ -112,14 +112,14 @@ export function DesktopMegaMenu({
                         <Link
                           href={colHref}
                           onClick={onNavigate}
-                          className="group inline-flex items-center justify-between gap-2 w-full pb-2.5 mb-3 border-b border-[#c9a96e]/20 text-[#c9a96e] font-semibold text-xs tracking-[0.16em] uppercase hover:text-[#e8d5b0] transition-colors"
+                          className="group inline-flex items-center justify-between gap-2 w-full pb-3 mb-4 border-b border-[#c9a96e]/20 text-[#c9a96e] font-semibold text-xs tracking-[0.16em] uppercase hover:text-[#e8d5b0] transition-colors"
                         >
                           <span className="leading-snug">{col.name}</span>
                           <ArrowRight size={12} className="opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                         </Link>
 
                         {col.subcategories.length > 0 ? (
-                          <ul className="space-y-2">
+                          <ul className="space-y-3">
                             {col.subcategories.map((sub) => {
                               const subHref = sub.href || `/category/${encodeURIComponent(sub.slug)}`;
                               return (
@@ -127,7 +127,7 @@ export function DesktopMegaMenu({
                                   <Link
                                     href={subHref}
                                     onClick={onNavigate}
-                                    className="block text-[13.5px] leading-snug text-[#e7e5e0] hover:text-[#c9a96e] hover:underline underline-offset-4 decoration-[#c9a96e]/60 transition-colors py-0.5"
+                                    className="block text-[13.5px] leading-snug text-[#e7e5e0] hover:text-[#c9a96e] hover:underline underline-offset-4 decoration-[#c9a96e]/60 transition-colors py-1"
                                   >
                                     {sub.name}
                                   </Link>
