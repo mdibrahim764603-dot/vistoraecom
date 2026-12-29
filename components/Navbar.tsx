@@ -7,7 +7,7 @@ import { useCart } from '@/lib/store/cart';
 import { DesktopMegaMenu, MobileMegaAccordion } from '@/components/MegaMenu';
 import type { MegaMenuSectionData } from '@/lib/category-hierarchy';
 
-type MegaSectionKey = 'new-arrivals' | 'bathware' | 'kitchenware' | 'tiles';
+type MegaSectionKey = 'bathware' | 'kitchenware' | 'tiles';
 
 interface NavItem {
   label: string;
@@ -16,7 +16,7 @@ interface NavItem {
 }
 
 const navLinks: NavItem[] = [
-  { label: 'New Arrivals', href: '/products',             megaSection: 'new-arrivals' },
+  { label: 'New Arrivals', href: '/products' },
   { label: 'Bathware',     href: '/category/bathware',    megaSection: 'bathware' },
   { label: 'Kitchenware',  href: '/category/kitchenware', megaSection: 'kitchenware' },
   { label: 'Tiles',        href: '/category/tiles',       megaSection: 'tiles' },
@@ -28,7 +28,6 @@ const navLinks: NavItem[] = [
 ];
 
 const FALLBACK_MENU: Record<MegaSectionKey, MegaMenuSectionData> = {
-  'new-arrivals': { section: 'new-arrivals', label: 'New Arrivals', viewAllHref: '/products?newArrival=true', featured: [], columns: [] },
   bathware:       { section: 'bathware',     label: 'Bathware',     viewAllHref: '/category/bathware',        featured: [], columns: [] },
   kitchenware:    { section: 'kitchenware',  label: 'Kitchenware',  viewAllHref: '/category/kitchenware',     featured: [], columns: [] },
   tiles:          { section: 'tiles',        label: 'Tiles',        viewAllHref: '/category/tiles',           featured: [], columns: [] },
