@@ -10,6 +10,7 @@ interface ProductImageZoomProps {
   zoomScale?: number;
   fallbackSrc?: string;
   objectFit?: 'cover' | 'contain';
+  intrinsic?: boolean;
   priority?: boolean;
   onOpenFullscreen?: () => void;
   className?: string;
@@ -27,6 +28,7 @@ export default function ProductImageZoom({
   zoomScale = 2,
   fallbackSrc = 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=900&q=85',
   objectFit = 'cover',
+  intrinsic = false,
   priority = false,
   onOpenFullscreen,
   className = '',
@@ -98,6 +100,7 @@ export default function ProductImageZoom({
     const relY = clientY - rect.top;
 
     if (
+      !intrinsic &&
       objectFit === 'contain' &&
       img &&
       img.naturalWidth > 0 &&
@@ -195,8 +198,12 @@ export default function ProductImageZoom({
         draggable={false}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
-        className={`absolute inset-0 w-full h-full ${
-          objectFit === 'contain' ? 'object-contain p-2' : 'object-cover object-center'
+        className={`${
+          intrinsic
+            ? 'block w-full h-auto'
+            : `absolute inset-0 w-full h-full ${
+                objectFit === 'contain' ? 'object-contain' : 'object-cover object-center'
+              }`
         } select-none will-change-transform ${imgClassName}`}
         style={{
           transform: 'scale(1)',

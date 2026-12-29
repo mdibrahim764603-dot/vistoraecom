@@ -165,9 +165,7 @@ function FullscreenLightbox({
           src={optimizeImageUrl(current.url, { width: 2000 })}
           alt={current.alt}
           draggable={false}
-          className={`max-h-[78vh] max-w-full object-contain transition-transform duration-200 ${
-            current.isTechDrawing ? 'bg-white rounded-xl p-3' : ''
-          }`}
+          className="max-h-[78vh] max-w-full w-auto h-auto rounded-xl transition-transform duration-200"
           style={{ transform: `scale(${scale})` }}
         />
 
@@ -198,14 +196,14 @@ function FullscreenLightbox({
               key={i}
               type="button"
               onClick={() => { setScale(1); setIdx(i); }}
-              className={`w-14 aspect-[4/5] rounded-lg overflow-hidden border-2 shrink-0 bg-white transition-all ${
+              className={`h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
                 i === idx ? 'border-[#c9a96e]' : 'border-transparent opacity-50 hover:opacity-80'
               }`}
             >
               <img
-                src={optimizeImageUrl(im.url, { width: 200 })}
+                src={optimizeImageUrl(im.url, { width: 240 })}
                 alt={im.alt}
-                className="w-full h-full object-contain"
+                className="block h-full w-auto"
               />
             </button>
           ))}
@@ -409,6 +407,7 @@ export default function ProductDetailView({
   const [qty, setQty] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxStartIdx, setLightboxStartIdx] = useState(0);
+  const mainSwipeStartX = useRef<number | null>(null);
 
   // Build active gallery items cleanly from normalized slots (no empty slots!)
   const rawSlots = getNormalizedGallerySlots(product);
@@ -438,13 +437,6 @@ export default function ProductDetailView({
     product.originalPrice && product.originalPrice > product.price
       ? Math.round((1 - product.price / product.originalPrice) * 100)
       : 0;
-
-  const isUndercounterBasin = /under\s*-?\s*counter/i.test(
-    `${product.category || ''} ${product.subcategory || ''} ${product.name || ''} ${product.description || ''}`
-  );
-
-  // Preserve 4:5 portraits, legacy 1:1 images, and dimension cards without cropping or stretching
-  const activeObjectFit: 'cover' | 'contain' = 'contain';
 
   const enabledKeyFeatures = (product.keyFeatures || [])
     .filter((f) => f.enabled !== false && Boolean(f.title?.trim()))
@@ -482,22 +474,39 @@ export default function ProductDetailView({
 
       {/* ══ SECTION 01: Gallery + Core Product Information ══ */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 xl:gap-14 items-start">
-        {/* Left: Product Image Gallery (4:5 default) */}
-        <div className="flex flex-col">
+        {/* Left: Product Image Gallery (intrinsic natural aspect ratio, edge-to-edge) */}
+        <div
+          className="flex flex-col"
+          onTouchStart={(e) => {
+            if (e.touches.length === 1) mainSwipeStartX.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            if (mainSwipeStartX.current === null || galleryItems.length <= 1) {
+              mainSwipeStartX.current = null;
+              return;
+            }
+            const dx = e.changedTouches[0].clientX - mainSwipeStartX.current;
+            mainSwipeStartX.current = null;
+            if (Math.abs(dx) > 45) {
+              setImgIdx(
+                dx < 0
+                  ? (safeIdx + 1) % galleryItems.length
+                  : (safeIdx - 1 + galleryItems.length) % galleryItems.length
+              );
+            }
+          }}
+        >
           {activeItem ? (
             <ProductImageZoom
               src={optimizeImageUrl(activeItem.url, { width: 1200 })}
               zoomSrc={optimizeImageUrl(activeItem.url, { width: 2000 })}
               alt={activeItem.alt}
               zoomScale={2}
+              intrinsic
               priority
-              objectFit={activeObjectFit}
               onOpenFullscreen={() => openLightboxAt(safeIdx)}
-              className={
-                isUndercounterBasin
-                  ? 'relative rounded-2xl bg-white border border-t-border mb-3 group w-full aspect-[5/4]'
-                  : 'relative rounded-2xl bg-white border border-t-border mb-3 group w-full aspect-[4/5]'
-              }
+              className="relative rounded-2xl mb-3 group w-full"
+              imgClassName="rounded-2xl"
             >
               {product.badge && (
                 <span className="absolute top-4 left-4 z-10 pointer-events-none bg-[#c9a96e] text-black text-[10px] font-bold px-3 py-1 tracking-widest uppercase">
@@ -536,7 +545,7 @@ export default function ProductDetailView({
             </div>
           )}
 
-          {/* Thumbnails (4:5 portrait) — hidden automatically if product has only 1 image */}
+          {/* Thumbnails (natural aspect ratio, edge-to-edge) — hidden automatically if product has only 1 image */}
           {galleryItems.length > 1 && (
             <div className="flex gap-2.5 overflow-x-auto pb-1">
               {galleryItems.map((im, i) => (
@@ -544,17 +553,17 @@ export default function ProductDetailView({
                   key={`${im.slot}-${i}`}
                   type="button"
                   onClick={() => setImgIdx(i)}
-                  className={`relative w-16 aspect-[4/5] rounded-xl overflow-hidden border-2 shrink-0 bg-white transition-all ${
+                  className={`relative h-20 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
                     i === safeIdx
                       ? 'border-[#c9a96e] opacity-100'
-                      : 'border-t-border opacity-55 hover:opacity-90'
+                      : 'border-transparent opacity-60 hover:opacity-95'
                   }`}
                 >
                   <img
                     src={optimizeImageUrl(im.url, { width: 240 })}
                     alt={im.alt}
                     loading="lazy"
-                    className={`w-full h-full object-contain ${im.isTechDrawing ? 'p-1' : ''}`}
+                    className="block h-full w-auto"
                   />
                   {im.isTechDrawing && (
                     <span className="absolute bottom-0 inset-x-0 bg-black/80 text-[9px] text-[#c9a96e] text-center py-0.5 uppercase tracking-wider">
@@ -883,14 +892,12 @@ export default function ProductDetailView({
               >
                 {showBalancedTwoCol && detailPhoto && (
                   <figure className="m-0 w-full max-w-[400px] md:max-w-none mx-auto md:mx-0 self-start">
-                    <div className="rounded-2xl overflow-hidden bg-white border border-t-border aspect-[4/5] w-full">
-                      <img
-                        src={optimizeImageUrl(detailPhoto.url, { width: 1000 })}
-                        alt={detailPhoto.alt}
-                        loading="lazy"
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
+                    <img
+                      src={optimizeImageUrl(detailPhoto.url, { width: 1000 })}
+                      alt={detailPhoto.alt}
+                      loading="lazy"
+                      className="block w-full h-auto rounded-2xl"
+                    />
                   </figure>
                 )}
 
@@ -962,12 +969,12 @@ export default function ProductDetailView({
                 </div>
               </div>
             ) : product.descriptionImage?.trim() ? (
-              <div className="max-w-md rounded-2xl overflow-hidden bg-white border border-t-border">
+              <div className="max-w-md">
                 <img
                   src={optimizeImageUrl(product.descriptionImage, { width: 1000 })}
                   alt={`${product.name} details`}
                   loading="lazy"
-                  className="w-full h-auto object-contain"
+                  className="block w-full h-auto rounded-2xl"
                 />
               </div>
             ) : null}
