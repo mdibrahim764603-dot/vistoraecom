@@ -194,7 +194,7 @@ export default function Navbar() {
                       <span>{l.label}</span>
                       <ChevronDown
                         size={14}
-                        className={`transition-transform duration-250 ${
+                        className={`transition-transform duration-200 ${
                           isOpen ? 'rotate-180 text-[#c9a96e]' : 'opacity-70 group-hover:text-[#c9a96e]'
                         }`}
                       />
@@ -268,7 +268,7 @@ export default function Navbar() {
 
         {/* Mobile & Tablet Accordion Navigation */}
         <div
-          className={`lg:hidden bg-[#0c0c0b]/98 backdrop-blur-xl border-t border-t-border transition-all duration-300 overflow-y-auto overflow-x-hidden ${
+          style={{ backgroundColor: '#0b0b0a' }} className={`lg:hidden bg-[#0b0b0a] border-t border-t-border transition-all duration-300 overflow-y-auto overflow-x-hidden ${
             menuOpen ? 'max-h-[calc(100vh-5rem)] opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
           }`}
         >

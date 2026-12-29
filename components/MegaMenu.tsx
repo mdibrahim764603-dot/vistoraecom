@@ -36,13 +36,13 @@ export function DesktopMegaMenu({
       aria-label={`${data.label} menu`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className={`hidden lg:block absolute left-0 right-0 top-full z-50 transition-all duration-250 ease-out origin-top ${
+      className={`hidden lg:block absolute left-0 right-0 top-full z-50 transition-all duration-200 ease-out origin-top ${
         open
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 -translate-y-2 pointer-events-none'
       }`}
     >
-      <div className="w-full bg-[#0b0b0a]/98 backdrop-blur-xl border-t border-[#c9a96e]/15 border-b border-[#c9a96e]/25 shadow-[0_28px_70px_rgba(0,0,0,0.88)] max-h-[calc(100vh-5rem)] overflow-y-auto">
+      <div style={{ backgroundColor: '#0b0b0a' }} className="w-full bg-[#0b0b0a] border-t border-[#c9a96e]/20 border-b border-[#c9a96e]/30 shadow-[0_28px_70px_rgba(0,0,0,0.95)] max-h-[calc(100vh-5rem)] overflow-y-auto">
         <div className="max-w-[1400px] mx-auto px-8 py-7">
           {/* Header strip */}
           <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#c9a96e]/15">
@@ -212,12 +212,12 @@ export function MobileMegaAccordion({
         <span>{data.label}</span>
         <ChevronDown
           size={16}
-          className={`transition-transform duration-250 ${isExpanded ? 'rotate-180 text-[#c9a96e]' : 'text-t-muted'}`}
+          className={`transition-transform duration-200 ${isExpanded ? 'rotate-180 text-[#c9a96e]' : 'text-t-muted'}`}
         />
       </button>
 
       <div
-        className={`grid transition-all duration-250 ease-out ${
+        className={`grid transition-all duration-200 ease-out ${
           isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
         }`}
       >
