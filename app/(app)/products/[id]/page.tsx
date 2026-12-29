@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import ProductImageZoom from '@/components/ProductImageZoom';
 import { useCart } from '@/lib/store/cart';
 import { trackMetaEvent } from '@/lib/meta-tracking';
 import type { Product } from '@/components/ProductsSection';
@@ -336,6 +337,7 @@ export default function ProductDetail() {
   };
 
   useEffect(() => {
+    setImgIdx(0);
     fetch(`/api/products/${id}`)
       .then(r => r.json())
       .then(d => {
@@ -432,31 +434,31 @@ export default function ProductDetail() {
 
           {/* Images */}
           <div className="flex flex-col">
-            <div className="relative rounded-2xl overflow-hidden bg-t-card mb-3 group flex-1 min-h-[420px]">
-              <img
-                src={images[imgIdx]}
-                alt={product.name}
-                className="absolute inset-0 w-full h-full object-cover"
-                onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=900&q=85'; }}
-              />
+            <ProductImageZoom
+              src={images[imgIdx]}
+              alt={product.name}
+              zoomScale={2}
+              fallbackSrc="https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=900&q=85"
+              className="relative rounded-2xl bg-t-card mb-3 group flex-1 min-h-[420px]"
+            >
               {product.badge && (
-                <span className="absolute top-4 left-4 bg-[#c9a96e] text-black text-[10px] font-bold px-3 py-1 tracking-widest uppercase">
+                <span className="absolute top-4 left-4 z-10 pointer-events-none bg-[#c9a96e] text-black text-[10px] font-bold px-3 py-1 tracking-widest uppercase">
                   {product.badge}
                 </span>
               )}
               {images.length > 1 && (
                 <>
                   <button onClick={() => setImgIdx((imgIdx - 1 + images.length) % images.length)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 glass rounded-full flex items-center justify-center text-white/50 hover:text-white opacity-0 group-hover:opacity-100 transition-all">
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-10 cursor-pointer w-9 h-9 glass rounded-full flex items-center justify-center text-white/50 hover:text-white opacity-0 group-hover:opacity-100 transition-all">
                     <ChevronLeft size={16} />
                   </button>
                   <button onClick={() => setImgIdx((imgIdx + 1) % images.length)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 glass rounded-full flex items-center justify-center text-white/50 hover:text-white opacity-0 group-hover:opacity-100 transition-all">
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-10 cursor-pointer w-9 h-9 glass rounded-full flex items-center justify-center text-white/50 hover:text-white opacity-0 group-hover:opacity-100 transition-all">
                     <ChevronRight size={16} />
                   </button>
                 </>
               )}
-            </div>
+            </ProductImageZoom>
             {images.length > 1 && (
               <div className="flex gap-2">
                 {images.map((img, i) => (

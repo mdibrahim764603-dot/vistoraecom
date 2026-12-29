@@ -1,0 +1,213 @@
+'use client';
+
+import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
+
+interface ProductImageZoomProps {
+  src: string;
+  alt: string;
+  zoomScale?: number;
+  fallbackSrc?: string;
+  objectFit?: 'cover' | 'contain';
+  className?: string;
+  imgClassName?: string;
+  children?: ReactNode;
+}
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+export default function ProductImageZoom({
+  src,
+  alt,
+  zoomScale = 2,
+  fallbackSrc = 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=900&q=85',
+  objectFit = 'cover',
+  className = '',
+  imgClassName = '',
+  children,
+}: ProductImageZoomProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const supportsHoverRef = useRef(false);
+  const isZoomingRef = useRef(false);
+  const pendingCoordsRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Detect accurate mouse/fine-pointer hover capability once on mount
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    supportsHoverRef.current = mq.matches;
+    const onChange = (e: MediaQueryListEvent) => {
+      supportsHoverRef.current = e.matches;
+      if (!e.matches) resetZoom();
+    };
+    mq.addEventListener?.('change', onChange);
+    return () => {
+      mq.removeEventListener?.('change', onChange);
+    };
+  }, []);
+
+  const resetZoom = () => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    pendingCoordsRef.current = null;
+    isZoomingRef.current = false;
+    const img = imgRef.current;
+    if (!img) return;
+    img.style.transform = 'scale(1)';
+  };
+
+  // Reset zoom coordinates and state whenever the active image changes
+  useEffect(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    pendingCoordsRef.current = null;
+    isZoomingRef.current = false;
+    const img = imgRef.current;
+    if (img) {
+      img.style.transformOrigin = '50% 50%';
+      img.style.transform = 'scale(1)';
+    }
+  }, [src]);
+
+  // Cleanup any pending animation frame on unmount
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
+  const computeOriginPercent = (clientX: number, clientY: number) => {
+    const container = containerRef.current;
+    const img = imgRef.current;
+    if (!container) return { x: 50, y: 50 };
+
+    const rect = container.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return { x: 50, y: 50 };
+
+    const relX = clientX - rect.left;
+    const relY = clientY - rect.top;
+
+    if (
+      objectFit === 'contain' &&
+      img &&
+      img.naturalWidth > 0 &&
+      img.naturalHeight > 0
+    ) {
+      const imgRatio = img.naturalWidth / img.naturalHeight;
+      const boxRatio = rect.width / rect.height;
+
+      let renderedW = rect.width;
+      let renderedH = rect.height;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      if (imgRatio > boxRatio) {
+        renderedH = rect.width / imgRatio;
+        offsetY = (rect.height - renderedH) / 2;
+      } else {
+        renderedW = rect.height * imgRatio;
+        offsetX = (rect.width - renderedW) / 2;
+      }
+
+      const clampedX = clamp(relX, offsetX, offsetX + renderedW);
+      const clampedY = clamp(relY, offsetY, offsetY + renderedH);
+
+      return {
+        x: (clampedX / rect.width) * 100,
+        y: (clampedY / rect.height) * 100,
+      };
+    }
+
+    // For object-fit: cover, the image fills 100% of the container bounds
+    return {
+      x: clamp((relX / rect.width) * 100, 0, 100),
+      y: clamp((relY / rect.height) * 100, 0, 100),
+    };
+  };
+
+  const applyZoomAt = (clientX: number, clientY: number) => {
+    pendingCoordsRef.current = { x: clientX, y: clientY };
+    if (rafRef.current !== null) return;
+
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const coords = pendingCoordsRef.current;
+      const img = imgRef.current;
+      if (!coords || !img || !isZoomingRef.current) return;
+
+      const { x, y } = computeOriginPercent(coords.x, coords.y);
+      img.style.transformOrigin = `${x.toFixed(2)}% ${y.toFixed(2)}%`;
+      img.style.transform = `scale(${zoomScale})`;
+    });
+  };
+
+  const canHoverZoom = (e: PointerEvent<HTMLDivElement>) =>
+    e.pointerType === 'mouse' && supportsHoverRef.current;
+
+  const isInteractiveControl = (target: EventTarget | null) =>
+    target instanceof Element && Boolean(target.closest('button, a'));
+
+  const handlePointerEnter = (e: PointerEvent<HTMLDivElement>) => {
+    if (!canHoverZoom(e) || isInteractiveControl(e.target)) return;
+    isZoomingRef.current = true;
+    applyZoomAt(e.clientX, e.clientY);
+  };
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!canHoverZoom(e)) return;
+    if (isInteractiveControl(e.target)) {
+      if (isZoomingRef.current) resetZoom();
+      return;
+    }
+    if (!isZoomingRef.current) {
+      isZoomingRef.current = true;
+    }
+    applyZoomAt(e.clientX, e.clientY);
+  };
+
+  const handlePointerLeave = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    resetZoom();
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onPointerEnter={handlePointerEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      onPointerCancel={resetZoom}
+      className={`overflow-hidden [@media(hover:hover)_and_(pointer:fine)]:cursor-zoom-in ${className}`}
+    >
+      <img
+        ref={imgRef}
+        src={src}
+        alt={alt}
+        draggable={false}
+        className={`absolute inset-0 w-full h-full ${
+          objectFit === 'contain' ? 'object-contain' : 'object-cover'
+        } select-none will-change-transform ${imgClassName}`}
+        style={{
+          transform: 'scale(1)',
+          transformOrigin: '50% 50%',
+          transition: 'transform 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+        }}
+        onError={(e) => {
+          const el = e.currentTarget;
+          if (fallbackSrc && el.src !== fallbackSrc) {
+            el.src = fallbackSrc;
+          }
+        }}
+      />
+      {children}
+    </div>
+  );
+}
