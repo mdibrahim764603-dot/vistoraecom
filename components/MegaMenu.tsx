@@ -22,10 +22,14 @@ export function DesktopMegaMenu({
   if (!data) return null;
 
   const hasColumns = data.columns.length > 0;
-  const hasFeatured = data.featured.length > 0;
+  const featuredItems = data.featured.slice(0, 2);
+  const hasFeatured = featuredItems.length > 0;
+  const isSingleFeatured = featuredItems.length === 1;
   const gridColsClass =
     data.columns.length >= 4
-      ? 'grid-cols-2 lg:grid-cols-4'
+      ? hasFeatured
+        ? 'grid-cols-2'
+        : 'grid-cols-2 lg:grid-cols-4'
       : data.columns.length === 3
         ? 'grid-cols-3'
         : 'grid-cols-2';
@@ -44,40 +48,46 @@ export function DesktopMegaMenu({
     >
       <div
         style={{ backgroundColor: '#0b0b0a' }}
-        className="w-full bg-[#0b0b0a] border-t border-[#c9a96e]/20 border-b border-[#c9a96e]/35 shadow-[0_32px_80px_rgba(0,0,0,0.95)] min-h-[480px] xl:min-h-[540px] max-h-[calc(100vh-5rem)] overflow-y-auto"
+        className="w-full bg-[#0b0b0a] border-t border-[#c9a96e]/20 border-b border-[#c9a96e]/35 shadow-[0_32px_80px_rgba(0,0,0,0.95)] max-h-[calc(100vh-5rem)] overflow-y-auto"
       >
-        <div className="max-w-[1400px] mx-auto px-8 py-11 xl:py-12">
+        <div className="max-w-[1400px] mx-auto px-8 py-10 xl:py-11">
           {/* Header strip */}
-          <div className="flex items-center justify-between pb-5 mb-8 border-b border-[#c9a96e]/15">
+          <div className="flex items-center justify-between pb-5 mb-8 border-b border-[#c9a96e]/20">
             <div className="flex items-center gap-3">
-              <span className="w-6 h-px bg-[#c9a96e]/70" />
-              <span className="text-[#c9a96e] text-xs font-semibold tracking-[0.28em] uppercase">
+              <span className="w-7 h-px bg-[#c9a96e]/80" />
+              <span className="text-[#c9a96e] text-[13px] font-semibold tracking-[0.28em] uppercase">
                 {data.label}
               </span>
             </div>
             <Link
               href={data.viewAllHref}
               onClick={onNavigate}
-              className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] uppercase text-[#c9a96e] hover:text-[#e8d5b0] transition-colors group"
+              className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.18em] uppercase text-[#c9a96e] hover:text-[#e8d5b0] transition-colors group"
             >
               <span>View All {data.label}</span>
-              <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
           </div>
 
           {hasColumns ? (
-            <div className={`grid gap-8 ${hasFeatured ? 'grid-cols-12' : 'grid-cols-1'}`}>
-              {/* Left Featured Showcase (4:5 aspect ratio VISTORA images) */}
+            <div className={`grid gap-10 items-start ${hasFeatured ? 'grid-cols-12' : 'grid-cols-1'}`}>
+              {/* Left Featured Showcase (larger 4:5 VISTORA images) */}
               {hasFeatured && (
-                <div className="col-span-4 grid grid-cols-2 gap-4 items-start">
-                  {data.featured.slice(0, 2).map((item) => {
+                <div
+                  className={
+                    isSingleFeatured
+                      ? 'col-span-3 grid grid-cols-1 items-start'
+                      : 'col-span-5 grid grid-cols-2 gap-5 items-start'
+                  }
+                >
+                  {featuredItems.map((item) => {
                     const itemHref = item.href || `/category/${encodeURIComponent(item.slug)}`;
                     return (
                       <Link
                         key={item._id}
                         href={itemHref}
                         onClick={onNavigate}
-                        className="group relative block rounded-xl overflow-hidden border border-[#c9a96e]/20 bg-[#141413] aspect-[4/5] w-full"
+                        className="group relative block rounded-xl overflow-hidden border border-[#c9a96e]/25 bg-[#141413] aspect-[4/5] w-full"
                       >
                         <img
                           src={item.image}
@@ -85,15 +95,15 @@ export function DesktopMegaMenu({
                           className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                        <div className="absolute bottom-0 inset-x-0 p-3.5">
-                          <p className="text-[10px] tracking-[0.22em] uppercase text-[#c9a96e] mb-0.5">
+                        <div className="absolute bottom-0 inset-x-0 p-4">
+                          <p className="text-[11px] tracking-[0.24em] uppercase text-[#c9a96e] mb-1">
                             {item.eyebrow || 'Featured'}
                           </p>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[#f5f5f0] text-sm font-semibold tracking-wide leading-tight group-hover:text-[#c9a96e] transition-colors line-clamp-2">
+                            <span className="text-[#f5f5f0] text-base font-semibold tracking-wide leading-tight group-hover:text-[#c9a96e] transition-colors line-clamp-2">
                               {item.name}
                             </span>
-                            <ArrowRight size={13} className="text-[#c9a96e] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
+                            <ArrowRight size={15} className="text-[#c9a96e] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
                           </div>
                         </div>
                       </Link>
@@ -103,8 +113,8 @@ export function DesktopMegaMenu({
               )}
 
               {/* Right Multi-Column Category & Subcategory Grid */}
-              <div className={hasFeatured ? 'col-span-8' : 'col-span-12'}>
-                <div className={`grid ${gridColsClass} gap-x-8 gap-y-8`}>
+              <div className={hasFeatured ? (isSingleFeatured ? 'col-span-9' : 'col-span-7') : 'col-span-12'}>
+                <div className={`grid ${gridColsClass} gap-x-10 gap-y-8`}>
                   {data.columns.map((col) => {
                     const colHref = col.href || `/category/${encodeURIComponent(col.slug)}`;
                     return (
@@ -112,14 +122,14 @@ export function DesktopMegaMenu({
                         <Link
                           href={colHref}
                           onClick={onNavigate}
-                          className="group inline-flex items-center justify-between gap-2 w-full pb-3 mb-4 border-b border-[#c9a96e]/20 text-[#c9a96e] font-semibold text-xs tracking-[0.16em] uppercase hover:text-[#e8d5b0] transition-colors"
+                          className="group inline-flex items-center justify-between gap-2 w-full pb-3 mb-3.5 border-b border-[#c9a96e]/25 text-[#c9a96e] font-semibold text-sm tracking-[0.18em] uppercase hover:text-[#e8d5b0] transition-colors"
                         >
                           <span className="leading-snug">{col.name}</span>
-                          <ArrowRight size={12} className="opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+                          <ArrowRight size={14} className="opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                         </Link>
 
                         {col.subcategories.length > 0 ? (
-                          <ul className="space-y-3">
+                          <ul className="space-y-2.5">
                             {col.subcategories.map((sub) => {
                               const subHref = sub.href || `/category/${encodeURIComponent(sub.slug)}`;
                               return (
@@ -127,7 +137,7 @@ export function DesktopMegaMenu({
                                   <Link
                                     href={subHref}
                                     onClick={onNavigate}
-                                    className="block text-[13.5px] leading-snug text-[#e7e5e0] hover:text-[#c9a96e] hover:underline underline-offset-4 decoration-[#c9a96e]/60 transition-colors py-1"
+                                    className="block text-[15.5px] leading-snug text-[#eceae4] hover:text-[#c9a96e] hover:underline underline-offset-4 decoration-[#c9a96e]/60 transition-colors py-1"
                                   >
                                     {sub.name}
                                   </Link>
@@ -136,19 +146,19 @@ export function DesktopMegaMenu({
                             })}
                           </ul>
                         ) : (
-                          <div className="space-y-2.5">
+                          <div className="space-y-3">
                             {col.description && (
-                              <p className="text-xs text-[#a8a8a3] leading-relaxed line-clamp-2">
+                              <p className="text-sm text-[#a8a8a3] leading-relaxed line-clamp-2">
                                 {col.description}
                               </p>
                             )}
                             <Link
                               href={colHref}
                               onClick={onNavigate}
-                              className="inline-flex items-center gap-1.5 text-[13px] text-[#e7e5e0] hover:text-[#c9a96e] hover:underline underline-offset-4 decoration-[#c9a96e]/60 transition-colors"
+                              className="inline-flex items-center gap-2 text-[15px] text-[#eceae4] hover:text-[#c9a96e] hover:underline underline-offset-4 decoration-[#c9a96e]/60 transition-colors"
                             >
                               <span>Explore {col.name}</span>
-                              <ArrowRight size={12} />
+                              <ArrowRight size={14} />
                             </Link>
                           </div>
                         )}
