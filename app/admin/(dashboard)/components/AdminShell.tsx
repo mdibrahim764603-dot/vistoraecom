@@ -5,27 +5,28 @@ import Link from 'next/link';
 import {
   LayoutDashboard, ShoppingBag, Grid3X3, Image as ImageIcon,
   ShoppingCart, Eye, LogOut, Menu, HelpCircle, LayoutGrid,
-   SlidersHorizontal, BookOpen, Youtube, BarChart3, Wrench, Layout, PanelTop, Palette, Settings,
+  SlidersHorizontal, BookOpen, Youtube, BarChart3, Wrench, Layout, PanelTop, Palette, Settings, Layers,
 } from 'lucide-react';
 import { Toast } from './ui';
 
 const NAV = [
-  { href: '/admin/dashboard',    label: 'Dashboard',       Icon: LayoutDashboard   },
-  { href: '/admin/orders',       label: 'Orders',          Icon: ShoppingCart      },
-  { href: '/admin/products',     label: 'Products',        Icon: ShoppingBag       },
-  { href: '/admin/categories',   label: 'Categories',      Icon: Grid3X3           },
-  { href: '/admin/hero',         label: 'Hero Slides',     Icon: ImageIcon         },
-  { href: '/admin/live-slider',  label: 'Collection Slider', Icon: SlidersHorizontal },
-  { href: '/admin/collection',   label: 'The Collection',  Icon: LayoutGrid        },
-  { href: '/admin/about',        label: 'Our Story',       Icon: BookOpen          },
-  { href: '/admin/faq',          label: 'FAQ',             Icon: HelpCircle        },
-  { href: '/admin/video-section', label: 'YouTube Videos', Icon: Youtube },
-  { href: '/admin/stats',         label: 'Stats Section',  Icon: BarChart3         },
-  { href: '/admin/services',      label: 'Services',       Icon: Wrench            },
-  { href: '/admin/footer',        label: 'Footer',         Icon: Layout            },
-  { href: '/admin/page-banners', label: 'Page Banners',   Icon: PanelTop          },
-  { href: '/admin/branding',     label: 'Logo & Favicon', Icon: Palette          },
-  { href: '/admin/settings',     label: 'Settings',       Icon: Settings         },
+  { href: '/admin/dashboard',          label: 'Dashboard',      Icon: LayoutDashboard   },
+  { href: '/admin/products',           label: 'Products',       Icon: ShoppingBag       },
+  { href: '/admin/categories',         label: 'Categories',     Icon: Grid3X3           },
+  { href: '/admin/category-templates', label: 'Spec Templates', Icon: Layers            },
+  { href: '/admin/hero',               label: 'Hero Banners',   Icon: ImageIcon         },
+  { href: '/admin/orders',             label: 'Orders',         Icon: ShoppingCart      },
+  { href: '/admin/live-slider',        label: 'Live Slider',    Icon: SlidersHorizontal },
+  { href: '/admin/collection',         label: 'Collection',     Icon: LayoutGrid        },
+  { href: '/admin/about',              label: 'About & Story',  Icon: BookOpen          },
+  { href: '/admin/faq',                label: 'FAQ',            Icon: HelpCircle        },
+  { href: '/admin/video-section',      label: 'YouTube Videos', Icon: Youtube           },
+  { href: '/admin/stats',              label: 'Stats Section',  Icon: BarChart3         },
+  { href: '/admin/services',           label: 'Services',       Icon: Wrench            },
+  { href: '/admin/footer',             label: 'Footer',         Icon: Layout            },
+  { href: '/admin/page-banners',       label: 'Page Banners',   Icon: PanelTop          },
+  { href: '/admin/branding',           label: 'Logo & Favicon', Icon: Palette           },
+  { href: '/admin/settings',           label: 'Settings',       Icon: Settings          },
 ];
 
 export type ToastState = { msg: string; type: 'success' | 'error' } | null;
@@ -41,14 +42,14 @@ export default function AdminShell({
   toast: ToastState;
   setToast: (t: ToastState) => void;
 }) {
-  const pathname   = usePathname();
-  const router     = useRouter();
+  const pathname = usePathname();
+  const router = useRouter();
   const [sideOpen, setSideOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logo, setLogo] = useState('');
 
   useEffect(() => {
-    fetch('/api/branding').then(r => r.json()).then(d => {
+    fetch('/api/branding').then((r) => r.json()).then((d) => {
       if (d.success && d.data?.logo) setLogo(d.data.logo);
     }).catch(() => {});
   }, []);
@@ -64,15 +65,15 @@ export default function AdminShell({
       {/* Sidebar */}
       <aside className={`fixed inset-y-0 left-0 z-30 w-60 bg-t-surface border-r border-t-border flex flex-col transition-transform duration-300 ${sideOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
         <div className="px-6 py-5 border-b border-t-border flex items-center gap-3">
-           <img src={logo || '/VISTORA.jpg'} alt="VISTORA" className="h-8 w-auto max-w-[110px] object-contain rounded-md flex-shrink-0 dark:bg-white dark:px-1.5 dark:py-0.5" />
+          <img src={logo || '/VISTORA.jpg'} alt="VISTORA" className="h-8 w-auto max-w-[110px] object-contain rounded-md flex-shrink-0 dark:bg-white dark:px-1.5 dark:py-0.5" />
           <div>
             <p className="text-t-primary font-bold tracking-wider text-sm">VISTORA</p>
             <p className="text-t-faint text-[10px] tracking-wider">Admin Panel</p>
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-5 space-y-1">
-          {NAV.map(({ href, label, Icon }) => {
+        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+          {NAV.map(({ href, label: lbl, Icon }) => {
             const active = pathname === href || (href !== '/admin/dashboard' && pathname.startsWith(href));
             return (
               <Link
@@ -85,7 +86,7 @@ export default function AdminShell({
                     : 'text-t-muted hover:text-t-primary hover:bg-t-card'
                 }`}
               >
-                <Icon size={16} /> {label}
+                <Icon size={16} /> {lbl}
               </Link>
             );
           })}
@@ -108,7 +109,7 @@ export default function AdminShell({
       {sideOpen && <div className="fixed inset-0 bg-black/60 z-20 lg:hidden" onClick={() => setSideOpen(false)} />}
 
       {/* Main */}
-      <div className="flex-1 lg:ml-60 flex flex-col min-h-screen">
+      <div className="flex-1 lg:ml-60 flex flex-col min-h-screen min-w-0">
         <header className="h-14 border-b border-t-border flex items-center justify-between px-6 bg-t-bg sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <button onClick={() => setSideOpen(true)} className="lg:hidden text-t-muted hover:text-t-primary p-1">

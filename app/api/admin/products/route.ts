@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import { Product } from '@/lib/models/Product';
+import { syncLegacyImagesFromGallery } from '@/lib/product-system';
 
 const DEFAULTS = [
   { name: 'Rain Shower System Pro',    description: 'Multi-function rainfall experience',       price: 45000, originalPrice: 58000, images: ['https://images.unsplash.com/photo-1519710164239-da123dc03ef4?w=600&q=80'], category: 'Showers',      badge: 'Bestseller', featured: true,  newArrival: false, inStock: true },
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
     await connectDB();
     const { searchParams } = new URL(req.url);
     const category = searchParams.get('category');
-     const featured = searchParams.get('featured');
+    const featured = searchParams.get('featured');
     const newArrival = searchParams.get('newArrival');
 
     const filter: Record<string, unknown> = {};
@@ -24,7 +25,6 @@ export async function GET(req: NextRequest) {
     if (featured === 'true') filter.featured = true;
     if (newArrival === 'true') filter.newArrival = true;
 
-    // Only auto-seed when fetching all products (no filters), i.e. admin list view
     if (!category && !featured && !newArrival) {
       const count = await Product.countDocuments();
       if (count === 0) {
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    const products = await Product.find(filter).sort({ createdAt: -1 });
+    const products = await Product.find(filter).sort({ createdAt: -1 }).lean();
     return NextResponse.json({ success: true, data: products });
   } catch (err) {
     return NextResponse.json({ success: false, message: String(err) }, { status: 500 });
@@ -43,7 +43,24 @@ export async function POST(req: NextRequest) {
   try {
     await connectDB();
     const body = await req.json();
-     const product = await Product.create(body);
+
+    if (Array.isArray(body.galleryImages)) {
+      const synced = syncLegacyImagesFromGallery(body.galleryImages);
+      body.images = synced;
+    }
+
+    const publishStatus = body.publishStatus === 'draft' ? 'draft' : 'published';
+    if (publishStatus === 'published') {
+      const hasPrimary = Array.isArray(body.images) && Boolean(body.images[0]?.trim());
+      if (!hasPrimary) {
+        return NextResponse.json(
+          { success: false, message: 'Image 01 (Main Product Image) is required to publish a new product. Save as Draft if images are not ready yet.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    const product = await Product.create(body);
     return NextResponse.json({ success: true, data: product }, { status: 201 });
   } catch (err) {
     return NextResponse.json({ success: false, message: String(err) }, { status: 500 });

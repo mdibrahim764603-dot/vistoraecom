@@ -1,13 +1,17 @@
 'use client';
 
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
+import { ZoomIn } from 'lucide-react';
 
 interface ProductImageZoomProps {
   src: string;
+  zoomSrc?: string;
   alt: string;
   zoomScale?: number;
   fallbackSrc?: string;
   objectFit?: 'cover' | 'contain';
+  priority?: boolean;
+  onOpenFullscreen?: () => void;
   className?: string;
   imgClassName?: string;
   children?: ReactNode;
@@ -18,10 +22,13 @@ const clamp = (value: number, min: number, max: number) =>
 
 export default function ProductImageZoom({
   src,
+  zoomSrc,
   alt,
   zoomScale = 2,
   fallbackSrc = 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=900&q=85',
   objectFit = 'cover',
+  priority = false,
+  onOpenFullscreen,
   className = '',
   imgClassName = '',
   children,
@@ -33,7 +40,6 @@ export default function ProductImageZoom({
   const isZoomingRef = useRef(false);
   const pendingCoordsRef = useRef<{ x: number; y: number } | null>(null);
 
-  // Detect accurate mouse/fine-pointer hover capability once on mount
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -60,7 +66,6 @@ export default function ProductImageZoom({
     img.style.transform = 'scale(1)';
   };
 
-  // Reset zoom coordinates and state whenever the active image changes
   useEffect(() => {
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
@@ -75,12 +80,9 @@ export default function ProductImageZoom({
     }
   }, [src]);
 
-  // Cleanup any pending animation frame on unmount
   useEffect(() => {
     return () => {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-      }
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
@@ -126,7 +128,6 @@ export default function ProductImageZoom({
       };
     }
 
-    // For object-fit: cover, the image fills 100% of the container bounds
     return {
       x: clamp((relX / rect.width) * 100, 0, 100),
       y: clamp((relY / rect.height) * 100, 0, 100),
@@ -167,9 +168,7 @@ export default function ProductImageZoom({
       if (isZoomingRef.current) resetZoom();
       return;
     }
-    if (!isZoomingRef.current) {
-      isZoomingRef.current = true;
-    }
+    if (!isZoomingRef.current) isZoomingRef.current = true;
     applyZoomAt(e.clientX, e.clientY);
   };
 
@@ -177,6 +176,8 @@ export default function ProductImageZoom({
     if (e.pointerType !== 'mouse') return;
     resetZoom();
   };
+
+  const displaySrc = zoomSrc || src;
 
   return (
     <div
@@ -189,11 +190,13 @@ export default function ProductImageZoom({
     >
       <img
         ref={imgRef}
-        src={src}
+        src={displaySrc}
         alt={alt}
         draggable={false}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
         className={`absolute inset-0 w-full h-full ${
-          objectFit === 'contain' ? 'object-contain' : 'object-cover'
+          objectFit === 'contain' ? 'object-contain p-2' : 'object-cover object-center'
         } select-none will-change-transform ${imgClassName}`}
         style={{
           transform: 'scale(1)',
@@ -202,11 +205,27 @@ export default function ProductImageZoom({
         }}
         onError={(e) => {
           const el = e.currentTarget;
-          if (fallbackSrc && el.src !== fallbackSrc) {
+          if (src && el.src !== src) {
+            el.src = src;
+          } else if (fallbackSrc && el.src !== fallbackSrc) {
             el.src = fallbackSrc;
           }
         }}
       />
+      {onOpenFullscreen && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenFullscreen();
+          }}
+          aria-label="Open fullscreen image viewer"
+          title="Fullscreen zoom"
+          className="absolute top-4 right-4 z-10 cursor-pointer w-9 h-9 rounded-full bg-black/60 hover:bg-[#c9a96e] text-white hover:text-black border border-white/15 backdrop-blur-md flex items-center justify-center transition-all duration-200"
+        >
+          <ZoomIn size={16} />
+        </button>
+      )}
       {children}
     </div>
   );
