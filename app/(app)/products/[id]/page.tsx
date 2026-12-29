@@ -399,6 +399,9 @@ export default function ProductDetail() {
 
   const images = product.images?.length ? product.images : ['https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=900&q=85'];
   const discount = product.originalPrice ? Math.round((1 - product.price / product.originalPrice) * 100) : 0;
+  const isCommode = /commode|commod|water\s*closet|toilet|\bwc\b|sqat|squat/i.test(
+    `${product.category || ''} ${product.subcategory || ''} ${product.name || ''}`
+  );
 
   const whatsappHref = contact.whatsappNumber
     ? `https://wa.me/${contact.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi, I'm interested in: ${product.name}`)}`
@@ -430,7 +433,7 @@ export default function ProductDetail() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-start lg:items-stretch">
+        <div className={`grid grid-cols-1 lg:grid-cols-2 gap-14 items-start ${isCommode ? '' : 'lg:items-stretch'}`}>
 
           {/* Images */}
           <div className="flex flex-col">
@@ -439,7 +442,11 @@ export default function ProductDetail() {
               alt={product.name}
               zoomScale={2}
               fallbackSrc="https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=900&q=85"
-              className="relative rounded-2xl bg-t-card mb-3 group flex-1 min-h-[420px]"
+              className={
+                isCommode
+                  ? 'relative rounded-2xl bg-t-card mb-3 group w-full aspect-[4/5]'
+                  : 'relative rounded-2xl bg-t-card mb-3 group flex-1 min-h-[420px]'
+              }
             >
               {product.badge && (
                 <span className="absolute top-4 left-4 z-10 pointer-events-none bg-[#c9a96e] text-black text-[10px] font-bold px-3 py-1 tracking-widest uppercase">
