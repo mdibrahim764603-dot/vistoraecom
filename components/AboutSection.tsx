@@ -14,7 +14,7 @@ interface AboutData {
 }
 
 const DEFAULT: AboutData = {
-  image: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=900&q=85',
+  image: 'https://res.cloudinary.com/qihdxiwj/image/upload/v1798520290/vistora-sanitaryware/uqt5yohwzlgifm141q9i.jpg',
   statNumber: '12+',
   statLabel: 'Years of Trust',
   heading1: "Bangladesh's Most",
