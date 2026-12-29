@@ -272,8 +272,8 @@ function ProductsPageContent() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {filtered.map(p => (
             <Link key={p._id} href={`/products/${p._id}`} className="group bg-t-card rounded-2xl overflow-hidden hover:ring-1 hover:ring-[#c9a96e]/20 transition-all duration-300">
-              <div className="relative h-56 overflow-hidden">
-                <img src={p.images?.[0] || ''} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              <div className="relative w-full aspect-[4/5] bg-t-elevated overflow-hidden">
+                <img src={p.images?.[0] || ''} alt={p.name} className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                   onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=600&q=80'; }} />
                 {p.badge && <span className="absolute top-3 left-3 bg-[#c9a96e] text-black text-[10px] font-bold px-2 py-1 tracking-widest uppercase">{p.badge}</span>}
               </div>
