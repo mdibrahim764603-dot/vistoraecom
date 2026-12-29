@@ -94,6 +94,7 @@ function CategoryPageContent() {
   }, [slug, isNewArrivalsOnly]);
 
   const matchedSection = MENU_SECTIONS.find((s) => s.section === slugLower);
+  const isUndercounterPage = /under\s*-?\s*counter/i.test(`${slug} ${category?.name || ''}`);
 
   const info = {
     name:        (category?.name ?? defaults.name).trim(),
@@ -276,7 +277,7 @@ function CategoryPageContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="rounded-2xl overflow-hidden bg-t-card border border-t-border">
-                <div className="aspect-[4/5] w-full shimmer" />
+                <div className={`${isUndercounterPage ? 'aspect-[5/4]' : 'aspect-[4/5]'} w-full shimmer`} />
                 <div className="p-4 space-y-2">
                   <div className="h-4 shimmer rounded w-3/4" />
                   <div className="h-3 shimmer rounded w-1/2" />
@@ -429,12 +430,12 @@ function CategoryPageContent() {
                       href={`/products/${p._id}`}
                       className="group bg-t-card border border-t-border rounded-2xl overflow-hidden hover:border-[#c9a96e]/20 transition-all duration-300 block"
                     >
-                      <div className="relative aspect-[4/5] w-full overflow-hidden bg-t-elevated">
+                      <div className={`relative w-full overflow-hidden ${isUndercounterPage ? 'aspect-[5/4] bg-white' : 'aspect-[4/5] bg-t-elevated'}`}>
                         {p.images?.[0] ? (
                           <img
                             src={p.images[0]}
                             alt={p.name}
-                            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                            className={`w-full h-full ${isUndercounterPage ? 'object-contain p-2' : 'object-cover object-center'} group-hover:scale-105 transition-transform duration-500`}
                             onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                           />
                         ) : (
