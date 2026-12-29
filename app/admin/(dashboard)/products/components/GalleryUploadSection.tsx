@@ -50,17 +50,21 @@ export default function GalleryUploadSection({
   };
 
   const setSlotUploadState = (slotNum: number, patch: Partial<SlotUploadState>) => {
-    setUploadStates((prev) => ({
-      ...prev,
-      [slotNum]: {
+    setUploadStates((prev) => {
+      const base: SlotUploadState = prev[slotNum] ?? {
         progress: 0,
         uploading: false,
         error: null,
         failedFile: null,
-        ...(prev[slotNum] || {}),
-        ...patch,
-      },
-    }));
+      };
+      return {
+        ...prev,
+        [slotNum]: {
+          ...base,
+          ...patch,
+        },
+      };
+    });
   };
 
   const handleFileForSlot = async (slotNum: 1 | 2 | 3 | 4, file: File) => {
