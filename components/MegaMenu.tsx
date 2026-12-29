@@ -54,18 +54,18 @@ export function DesktopMegaMenu({
           {/* Header strip */}
           <div className="flex items-center justify-between pb-5 mb-8 border-b border-[#c9a96e]/20">
             <div className="flex items-center gap-3">
-              <span className="w-7 h-px bg-[#c9a96e]/80" />
-              <span className="text-[#c9a96e] text-[13px] font-semibold tracking-[0.28em] uppercase">
+              <span className="w-6 h-px bg-[#c9a96e]/80" />
+              <span className="text-[#c9a96e] text-xs font-semibold tracking-[0.26em] uppercase">
                 {data.label}
               </span>
             </div>
             <Link
               href={data.viewAllHref}
               onClick={onNavigate}
-              className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.18em] uppercase text-[#c9a96e] hover:text-[#e8d5b0] transition-colors group"
+              className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] uppercase text-[#c9a96e] hover:text-[#e8d5b0] transition-colors group"
             >
               <span>View All {data.label}</span>
-              <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
           </div>
 
@@ -96,14 +96,14 @@ export function DesktopMegaMenu({
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                         <div className="absolute bottom-0 inset-x-0 p-4">
-                          <p className="text-[11px] tracking-[0.24em] uppercase text-[#c9a96e] mb-1">
+                          <p className="text-[10px] tracking-[0.22em] uppercase text-[#c9a96e] mb-0.5">
                             {item.eyebrow || 'Featured'}
                           </p>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[#f5f5f0] text-base font-semibold tracking-wide leading-tight group-hover:text-[#c9a96e] transition-colors line-clamp-2">
+                            <span className="text-[#f5f5f0] text-sm font-semibold tracking-wide leading-tight group-hover:text-[#c9a96e] transition-colors line-clamp-2">
                               {item.name}
                             </span>
-                            <ArrowRight size={15} className="text-[#c9a96e] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
+                            <ArrowRight size={14} className="text-[#c9a96e] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
                           </div>
                         </div>
                       </Link>
@@ -122,10 +122,10 @@ export function DesktopMegaMenu({
                         <Link
                           href={colHref}
                           onClick={onNavigate}
-                          className="group inline-flex items-center justify-between gap-2 w-full pb-3 mb-3.5 border-b border-[#c9a96e]/25 text-[#c9a96e] font-semibold text-sm tracking-[0.18em] uppercase hover:text-[#e8d5b0] transition-colors"
+                          className="group inline-flex items-center justify-between gap-2 w-full pb-2.5 mb-3 border-b border-[#c9a96e]/25 text-[#c9a96e] font-semibold text-xs tracking-[0.18em] uppercase hover:text-[#e8d5b0] transition-colors"
                         >
                           <span className="leading-snug">{col.name}</span>
-                          <ArrowRight size={14} className="opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+                          <ArrowRight size={13} className="opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                         </Link>
 
                         {col.subcategories.length > 0 ? (
@@ -137,7 +137,7 @@ export function DesktopMegaMenu({
                                   <Link
                                     href={subHref}
                                     onClick={onNavigate}
-                                    className="block text-[15.5px] leading-snug text-[#eceae4] hover:text-[#c9a96e] hover:underline underline-offset-4 decoration-[#c9a96e]/60 transition-colors py-1"
+                                    className="block text-sm leading-snug text-[#eceae4] hover:text-[#c9a96e] hover:underline underline-offset-4 decoration-[#c9a96e]/60 transition-colors py-0.5"
                                   >
                                     {sub.name}
                                   </Link>
@@ -146,19 +146,19 @@ export function DesktopMegaMenu({
                             })}
                           </ul>
                         ) : (
-                          <div className="space-y-3">
+                          <div className="space-y-2.5">
                             {col.description && (
-                              <p className="text-sm text-[#a8a8a3] leading-relaxed line-clamp-2">
+                              <p className="text-xs text-[#a8a8a3] leading-relaxed line-clamp-2">
                                 {col.description}
                               </p>
                             )}
                             <Link
                               href={colHref}
                               onClick={onNavigate}
-                              className="inline-flex items-center gap-2 text-[15px] text-[#eceae4] hover:text-[#c9a96e] hover:underline underline-offset-4 decoration-[#c9a96e]/60 transition-colors"
+                              className="inline-flex items-center gap-1.5 text-sm text-[#eceae4] hover:text-[#c9a96e] hover:underline underline-offset-4 decoration-[#c9a96e]/60 transition-colors"
                             >
                               <span>Explore {col.name}</span>
-                              <ArrowRight size={14} />
+                              <ArrowRight size={13} />
                             </Link>
                           </div>
                         )}
