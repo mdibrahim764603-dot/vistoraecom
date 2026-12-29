@@ -1,310 +1,578 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { Package, Plus, Pencil, Trash2, X } from 'lucide-react';
-import AdminShell, { ToastState } from '../components/AdminShell';
-import { Confirm, ImgUpload, inp, label } from '../components/ui';
 
-const ICON_OPTIONS = [
-  { value: 'Shield',    emoji: '🛡️' },
-  { value: 'Truck',     emoji: '🚚' },
-  { value: 'Wrench',    emoji: '🔧' },
-  { value: 'RefreshCw', emoji: '🔄' },
-  { value: 'Star',      emoji: '⭐' },
-  { value: 'Check',     emoji: '✅' },
-  { value: 'Package',   emoji: '📦' },
-  { value: 'Gift',      emoji: '🎁' },
-  { value: 'Award',     emoji: '🏆' },
-  { value: 'Zap',       emoji: '⚡' },
-  { value: 'Clock',     emoji: '⏰' },
-  { value: 'Heart',     emoji: '❤️' },
+import { useState, useEffect, useMemo } from 'react';
+import {
+  Package, Plus, Pencil, Trash2, Search, Eye, Image as ImageIcon,
+  FileText, ChevronLeft, ChevronRight, Info, SlidersHorizontal,
+} from 'lucide-react';
+import AdminShell, { ToastState } from '../components/AdminShell';
+import { Confirm } from '../components/ui';
+import ProductEditor from './components/ProductEditor';
+import { QuickInfoDrawer, QuickMediaDrawer } from './components/QuickEditDrawers';
+import {
+  computeProductCompletion,
+  getNormalizedGallerySlots,
+  optimizeImageUrl,
+  type CategoryTemplateData,
+  type ProductRecord,
+} from '@/lib/product-system';
+
+type FilterKey =
+  | 'all'
+  | 'single_image'
+  | 'missing_gallery'
+  | 'missing_tech_drawing'
+  | 'missing_showcase'
+  | 'missing_features'
+  | 'missing_specs'
+  | 'missing_seo'
+  | 'complete';
+
+const FILTER_OPTIONS: { key: FilterKey; label: string }[] = [
+  { key: 'all', label: 'All Products' },
+  { key: 'single_image', label: 'Single Image' },
+  { key: 'missing_gallery', label: 'Missing Gallery' },
+  { key: 'missing_tech_drawing', label: 'Missing Tech Drawing' },
+  { key: 'missing_showcase', label: 'Missing Showcase' },
+  { key: 'missing_features', label: 'Missing Key Features' },
+  { key: 'missing_specs', label: 'Missing Specifications' },
+  { key: 'missing_seo', label: 'Missing SEO' },
+  { key: 'complete', label: 'Fully Completed' },
 ];
 
-interface Offer { icon: string; label: string; }
-interface Product {
-  _id: string; name: string; description: string;
-  descriptionDetail: string; descriptionImage: string;
-  price: number; originalPrice?: number; images: string[];
-  category: string; subcategory?: string; badge?: string;
-  featured: boolean; newArrival: boolean; featuredInNewArrivals?: boolean; inStock: boolean;
-  offers: Offer[];
-}
+const PAGE_SIZE = 20;
 
-export default function ProductsPage() {
+export default function AdminProductsPage() {
   const [toast, setToast] = useState<ToastState>(null);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading]   = useState(true);
-  const [form, setForm]         = useState<Partial<Product> | null>(null);
-  const [confirm, setConfirm]   = useState<string | null>(null);
-  const [saving, setSaving]     = useState(false);
-  const [categories, setCategories] = useState<{ _id: string; name: string; parentCategory?: string }[]>([]);
+  const [products, setProducts] = useState<ProductRecord[]>([]);
+  const [categories, setCategories] = useState<{ _id: string; name: string; parentCategory?: string; slug?: string }[]>([]);
+  const [templates, setTemplates] = useState<CategoryTemplateData[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Filters, search, sort & pagination
+  const [filterKey, setFilterKey] = useState<FilterKey>('all');
+  const [catFilter, setCatFilter] = useState('');
+  const [subFilter, setSubFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState<'newest' | 'name' | 'completion_desc' | 'completion_asc' | 'price_desc'>('newest');
+  const [page, setPage] = useState(1);
+
+  // Active modals/drawers
+  const [editorProduct, setEditorProduct] = useState<ProductRecord | 'new' | null>(null);
+  const [quickMediaProduct, setQuickMediaProduct] = useState<ProductRecord | null>(null);
+  const [quickInfoProduct, setQuickInfoProduct] = useState<ProductRecord | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [missingPopoverId, setMissingPopoverId] = useState<string | null>(null);
 
   const showToast = (msg: string, type: 'success' | 'error' = 'success') => {
     setToast({ msg, type });
-    setTimeout(() => setToast(null), 3000);
+    setTimeout(() => setToast(null), 3200);
   };
 
-  const load = () => {
+  const loadProducts = () => {
     setLoading(true);
-    fetch('/api/admin/products').then(r => r.json()).then(d => { setProducts(d.data || []); setLoading(false); });
+    fetch('/api/admin/products')
+      .then((r) => r.json())
+      .then((d) => {
+        setProducts(d.data || []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
   };
-  useEffect(load, []);
+
   useEffect(() => {
-    fetch('/api/admin/categories').then(r => r.json()).then(d => setCategories(d.data || [])).catch(() => setCategories([]));
+    loadProducts();
+    fetch('/api/admin/categories')
+      .then((r) => r.json())
+      .then((d) => setCategories(d.data || []))
+      .catch(() => {});
+    fetch('/api/admin/category-templates')
+      .then((r) => r.json())
+      .then((d) => setTemplates(d.data || []))
+      .catch(() => {});
   }, []);
 
-  const blank: Partial<Product> = {
-    name: '', description: '', descriptionDetail: '', descriptionImage: '',
-     price: 0, images: [''], category: '', subcategory: '', badge: '',
-    featured: false, newArrival: false, featuredInNewArrivals: false, inStock: true,
-    offers: [],
-  };
+  // Pre-compute completion stats for every product once
+  const enriched = useMemo(
+    () => products.map((p) => ({ product: p, stats: computeProductCompletion(p) })),
+    [products]
+  );
 
-  const save = async () => {
-    if (!form?.name || !form?.price || !form?.category) { showToast('Name, price & category required', 'error'); return; }
-    setSaving(true);
-    try {
-      const isEdit = !!form._id;
-      const res = await fetch(isEdit ? `/api/admin/products/${form._id}` : '/api/admin/products', {
-        method: isEdit ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      const d = await res.json();
-      if (d.success) { showToast(isEdit ? 'Product updated!' : 'Product created!'); setForm(null); load(); }
-      else showToast(d.message || 'Error', 'error');
-    } catch { showToast('Network error', 'error'); }
-    setSaving(false);
-  };
+  // Summary KPI cards
+  const summary = useMemo(() => {
+    return {
+      total: enriched.length,
+      singleImage: enriched.filter((e) => e.stats.galleryCount === 1).length,
+      completeGallery: enriched.filter((e) => e.stats.galleryCount >= 4).length,
+      missingShowcase: enriched.filter((e) => e.stats.showcaseCount === 0).length,
+      missingSpecs: enriched.filter((e) => !e.stats.hasSpecifications).length,
+      missingSeo: enriched.filter((e) => !e.stats.hasSeo).length,
+      fullyCompleted: enriched.filter((e) => e.stats.status === 'Complete').length,
+    };
+  }, [enriched]);
 
-  const del = async (id: string) => {
+  const distinctCategories = useMemo(
+    () => Array.from(new Set(products.map((p) => p.category).filter(Boolean))).sort(),
+    [products]
+  );
+  const distinctSubcategories = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          products
+            .filter((p) => !catFilter || p.category === catFilter)
+            .map((p) => p.subcategory)
+            .filter((s): s is string => Boolean(s))
+        )
+      ).sort(),
+    [products, catFilter]
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = enriched.filter(({ product: p, stats }) => {
+      if (catFilter && p.category !== catFilter) return false;
+      if (subFilter && (p.subcategory || '') !== subFilter) return false;
+      if (q) {
+        const hay = `${p.name} ${p.modelCode || ''} ${p.sku || ''} ${p.category} ${p.subcategory || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      switch (filterKey) {
+        case 'single_image': return stats.galleryCount === 1;
+        case 'missing_gallery': return stats.galleryCount < 4;
+        case 'missing_tech_drawing': return !stats.hasTechDrawing;
+        case 'missing_showcase': return stats.showcaseCount < 4;
+        case 'missing_features': return !stats.hasKeyFeatures;
+        case 'missing_specs': return !stats.hasSpecifications;
+        case 'missing_seo': return !stats.hasSeo;
+        case 'complete': return stats.status === 'Complete';
+        default: return true;
+      }
+    });
+
+    list.sort((a, b) => {
+      if (sortBy === 'name') return a.product.name.localeCompare(b.product.name);
+      if (sortBy === 'completion_desc') return b.stats.percentage - a.stats.percentage;
+      if (sortBy === 'completion_asc') return a.stats.percentage - b.stats.percentage;
+      if (sortBy === 'price_desc') return (Number(b.product.price) || 0) - (Number(a.product.price) || 0);
+      return 0;
+    });
+
+    return list;
+  }, [enriched, catFilter, subFilter, search, filterKey, sortBy]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [filterKey, catFilter, subFilter, search, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const handleDelete = async (id: string) => {
     const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
     const d = await res.json();
-    if (d.success) { showToast('Deleted'); load(); } else showToast('Error', 'error');
-    setConfirm(null);
+    if (d.success) {
+      setProducts((prev) => prev.filter((p) => p._id !== id));
+      showToast('Product deleted');
+    } else {
+      showToast(d.message || 'Delete failed', 'error');
+    }
+    setConfirmDelete(null);
   };
 
+  const replaceInList = (updated: ProductRecord) => {
+    setProducts((prev) => {
+      const exists = prev.some((p) => p._id === updated._id);
+      return exists ? prev.map((p) => (p._id === updated._id ? updated : p)) : [updated, ...prev];
+    });
+  };
+
+  const kpiCards: { label: string; value: number; filter: FilterKey; accent?: string }[] = [
+    { label: 'Total Products', value: summary.total, filter: 'all' },
+    { label: 'Single Image', value: summary.singleImage, filter: 'single_image', accent: 'text-amber-400' },
+    { label: 'Complete Gallery', value: summary.completeGallery, filter: 'all', accent: 'text-emerald-400' },
+    { label: 'Missing Showcase', value: summary.missingShowcase, filter: 'missing_showcase', accent: 'text-orange-400' },
+    { label: 'Missing Specs', value: summary.missingSpecs, filter: 'missing_specs', accent: 'text-yellow-400' },
+    { label: 'Missing SEO', value: summary.missingSeo, filter: 'missing_seo', accent: 'text-sky-400' },
+    { label: 'Fully Completed', value: summary.fullyCompleted, filter: 'complete', accent: 'text-[#c9a96e]' },
+  ];
+
   return (
-    <AdminShell title="Products" toast={toast} setToast={setToast}>
-      {confirm && <Confirm msg="Delete this product?" onYes={() => del(confirm)} onNo={() => setConfirm(null)} />}
-
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold text-t-primary">Products <span className="text-t-faint text-base">({products.length})</span></h2>
-        <button onClick={() => setForm(blank)} className="flex items-center gap-2 btn-gold text-xs px-5 py-2.5"><Plus size={14} /> Add Product</button>
-      </div>
-
-      {form && (
-        <div className="fixed inset-0 bg-black/80 z-40 overflow-y-auto p-4 flex items-start justify-center">
-          <div className="bg-t-elevated border border-t-border rounded-2xl p-6 w-full max-w-2xl my-8">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-t-primary font-semibold">{form._id ? 'Edit Product' : 'New Product'}</h3>
-              <button onClick={() => setForm(null)} className="text-t-muted hover:text-t-primary"><X size={18} /></button>
-            </div>
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="col-span-2">
-                  <label className={label}>Name *</label>
-                  <input value={form.name || ''} onChange={e => setForm(f => ({ ...f!, name: e.target.value }))} className={inp} placeholder="Product name" />
-                </div>
-                <div>
-                  <label className={label}>Price (৳) *</label>
-                  <input type="number" value={form.price || ''} onChange={e => setForm(f => ({ ...f!, price: +e.target.value }))} className={inp} />
-                </div>
-                <div>
-                  <label className={label}>Original Price (৳)</label>
-                  <input type="number" value={form.originalPrice || ''} onChange={e => setForm(f => ({ ...f!, originalPrice: +e.target.value || undefined }))} className={inp} />
-                </div>
-                 <div>
-                  <label className={label}>Category *</label>
-                   <select value={form.category || ''} onChange={e => setForm(f => ({ ...f!, category: e.target.value, subcategory: '' }))} className={inp}>
-                     <option value="">Select category</option>
-                     {form.category && !categories.some(c => c.name === form.category) && (
-                       <option value={form.category}>{form.category} (current)</option>
-                     )}
-                     {categories.map(c => (
-                       <option key={c._id} value={c.name}>
-                         {c.parentCategory ? `${c.parentCategory} / ${c.name}` : c.name}
-                       </option>
-                     ))}
-                   </select>
-                 </div>
-                 <div>
-                   <label className={label}>Subcategory</label>
-                   <select value={form.subcategory || ''} onChange={e => setForm(f => ({ ...f!, subcategory: e.target.value }))} className={inp}>
-                     <option value="">No subcategory</option>
-                     {form.subcategory && !categories.some(c => c.name === form.subcategory) && (
-                       <option value={form.subcategory}>{form.subcategory} (current)</option>
-                     )}
-                     {categories.filter(c => c.parentCategory && (!form?.category || c.parentCategory === form.category)).map(c => (
-                       <option key={c._id} value={c.name}>{c.name}</option>
-                     ))}
-                   </select>
-                </div>
-                <div>
-                  <label className={label}>Badge</label>
-                  <input value={form.badge || ''} onChange={e => setForm(f => ({ ...f!, badge: e.target.value }))} className={inp} placeholder="New / Bestseller" />
-                </div>
-                <div className="col-span-2">
-                  <label className={label}>Short Description</label>
-                  <textarea rows={2} value={form.description || ''} onChange={e => setForm(f => ({ ...f!, description: e.target.value }))} className={inp} placeholder="Brief product summary shown in listings" />
-                </div>
-                <div className="col-span-2">
-                  <label className={label}>Detailed Description</label>
-                  <textarea rows={5} value={form.descriptionDetail || ''} onChange={e => setForm(f => ({ ...f!, descriptionDetail: e.target.value }))} className={inp} placeholder="Full product details shown on product page below the main info..." />
-                </div>
-                <div className="col-span-2">
-                  <ImgUpload
-                    value={form.descriptionImage || ''}
-                    onChange={url => setForm(f => ({ ...f!, descriptionImage: url }))}
-                    label="Description Image (shown alongside detailed description)"
-                  />
-                </div>
-                <div className="col-span-2">
-                  <ImgUpload value={form.images?.[0] || ''} onChange={url => setForm(f => ({ ...f!, images: [url, ...(f!.images?.slice(1) || [])] }))} label="Product Image" />
-                </div>
-                <div className="col-span-2 flex flex-wrap gap-6">
-                  {[{ key: 'featured', label: 'Featured' }, { key: 'newArrival', label: 'New Arrival' }, { key: 'featuredInNewArrivals', label: 'Featured in New Arrivals Menu' }, { key: 'inStock', label: 'In Stock' }].map(({ key, label: lbl }) => (
-                    <label key={key} className="flex items-center gap-2 cursor-pointer">
-                      <div onClick={() => setForm(f => ({ ...f!, [key]: !f![key as keyof Product] }))}
-                        className={`w-10 h-5 rounded-full transition-colors ${form[key as keyof Product] ? 'bg-[#c9a96e]' : 'bg-t-card'} relative`}>
-                        <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${form[key as keyof Product] ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                      </div>
-                      <span className="text-t-secondary text-xs">{lbl}</span>
-                    </label>
-                  ))}
-                </div>
-
-                {/* Offers / Features */}
-                <div className="col-span-2 bg-t-card border border-t-border rounded-xl p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <label className={label} style={{marginBottom: 0}}>Product Offers &amp; Features</label>
-                      <p className="text-t-faint text-[11px] mt-0.5">যা খুশি লিখুন — icon বেছে নিন, তারপর text লিখুন।</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setForm(f => ({ ...f!, offers: [...(f!.offers || []), { icon: 'Check', label: '' }] }))}
-                      className="flex items-center gap-1 text-xs text-[#c9a96e] hover:text-[#b8944d] transition-colors flex-shrink-0"
-                    >
-                      <Plus size={12} /> Add
-                    </button>
-                  </div>
-
-                  {(form.offers || []).length === 0 ? (
-                    <p className="text-t-faint text-xs text-center py-3 border border-dashed border-t-border/60 rounded-xl">
-                      কোনো offer নেই — &ldquo;Add&rdquo; চাপুন।
-                    </p>
-                  ) : (
-                    <div className="space-y-3">
-                      {(form.offers || []).map((offer, i) => (
-                        <div key={i} className="rounded-xl border border-t-border bg-t-surface p-3 space-y-2">
-                          {/* Icon picker row */}
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            {ICON_OPTIONS.map(o => (
-                              <button
-                                key={o.value}
-                                type="button"
-                                onClick={() => setForm(f => {
-                                  const offers = [...(f!.offers || [])];
-                                  offers[i] = { ...offers[i], icon: o.value };
-                                  return { ...f!, offers };
-                                })}
-                                className={`w-8 h-8 rounded-lg text-base flex items-center justify-center transition-all border ${
-                                  offer.icon === o.value
-                                    ? 'bg-[#c9a96e]/15 border-[#c9a96e]/50 scale-110'
-                                    : 'bg-t-bg border-t-border hover:border-[#c9a96e]/30 hover:bg-[#c9a96e]/5'
-                                }`}
-                                title={o.value}
-                              >
-                                {o.emoji}
-                              </button>
-                            ))}
-                            <div className="flex-1" />
-                            <button
-                              type="button"
-                              onClick={() => setForm(f => ({ ...f!, offers: (f!.offers || []).filter((_, j) => j !== i) }))}
-                              className="p-1.5 rounded-lg text-t-muted hover:text-red-400 hover:bg-red-500/10 transition-all"
-                            >
-                              <X size={13} />
-                            </button>
-                          </div>
-                          {/* Free text label */}
-                          <input
-                            value={offer.label}
-                            onChange={e => setForm(f => {
-                              const offers = [...(f!.offers || [])];
-                              offers[i] = { ...offers[i], label: e.target.value };
-                              return { ...f!, offers };
-                            })}
-                            className={inp}
-                            placeholder="যা খুশি লিখুন — যেমন: ৫ বছরের ওয়ারেন্টি, বিনামূল্যে ডেলিভারি..."
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="flex gap-3 pt-2">
-                <button onClick={() => setForm(null)} className="flex-1 py-2.5 border border-t-border text-t-secondary rounded-lg text-sm hover:bg-t-card transition-colors">Cancel</button>
-                <button onClick={save} disabled={saving} className="flex-1 btn-gold py-2.5 text-sm rounded-lg">{saving ? 'Saving…' : form._id ? 'Update' : 'Create'}</button>
-              </div>
-            </div>
-          </div>
-        </div>
+    <AdminShell title="Products & Content Completion" toast={toast} setToast={setToast}>
+      {confirmDelete && (
+        <Confirm
+          msg="Delete this product permanently?"
+          onYes={() => handleDelete(confirmDelete)}
+          onNo={() => setConfirmDelete(null)}
+        />
       )}
 
+      {/* Unified Add / Edit Product Form */}
+      {editorProduct !== null && (
+        <ProductEditor
+          initialProduct={editorProduct === 'new' ? null : editorProduct}
+          categories={categories}
+          allProducts={products}
+          templates={templates}
+          onClose={() => setEditorProduct(null)}
+          onSaved={(saved, mode) => {
+            replaceInList(saved);
+            setEditorProduct(null);
+            showToast(mode === 'draft' ? 'Saved as draft!' : 'Product saved & published!');
+          }}
+          onToast={showToast}
+        />
+      )}
+
+      {/* Quick Media Update Drawer */}
+      {quickMediaProduct && (
+        <QuickMediaDrawer
+          product={quickMediaProduct}
+          templates={templates}
+          onClose={() => setQuickMediaProduct(null)}
+          onSaved={(updated) => {
+            replaceInList(updated);
+            setQuickMediaProduct(null);
+            showToast('Media updated!');
+          }}
+          onToast={showToast}
+        />
+      )}
+
+      {/* Quick Info Update Drawer */}
+      {quickInfoProduct && (
+        <QuickInfoDrawer
+          product={quickInfoProduct}
+          templates={templates}
+          onClose={() => setQuickInfoProduct(null)}
+          onSaved={(updated) => {
+            replaceInList(updated);
+            setQuickInfoProduct(null);
+            showToast('Product information updated!');
+          }}
+          onToast={showToast}
+        />
+      )}
+
+      {/* Top Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 className="text-xl font-semibold text-t-primary">
+            Products <span className="text-t-faint text-base">({filtered.length} / {products.length})</span>
+          </h2>
+          <p className="text-t-faint text-xs mt-0.5">
+            Track gallery, showcase, specification, and SEO completion — upgrade existing products progressively without re-uploading.
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <a
+            href="/admin/category-templates"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-t-border text-t-secondary hover:text-[#c9a96e] hover:border-[#c9a96e]/40 text-xs font-medium transition-colors"
+          >
+            <SlidersHorizontal size={13} /> Category Templates
+          </a>
+          <button
+            type="button"
+            onClick={() => setEditorProduct('new')}
+            className="inline-flex items-center gap-2 btn-gold text-xs px-5 py-2.5 rounded-lg"
+          >
+            <Plus size={14} /> Add Product
+          </button>
+        </div>
+      </div>
+
+      {/* 7 Compact Summary Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mb-6">
+        {kpiCards.map((c) => (
+          <button
+            key={c.label}
+            type="button"
+            onClick={() => setFilterKey(c.filter)}
+            className={`text-left bg-t-card border rounded-xl p-3.5 transition-all hover:border-[#c9a96e]/40 ${
+              filterKey === c.filter && c.filter !== 'all' ? 'border-[#c9a96e]' : 'border-t-border'
+            }`}
+          >
+            <p className={`text-xl font-bold ${c.accent || 'text-t-primary'}`}>{c.value}</p>
+            <p className="text-[11px] text-t-faint mt-0.5 leading-tight">{c.label}</p>
+          </button>
+        ))}
+      </div>
+
+      {/* Search + Category + Subcategory + Sort Bar */}
+      <div className="bg-t-card border border-t-border rounded-2xl p-4 mb-4 space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-5 relative">
+            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-t-faint" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by product name, model code, or SKU…"
+              className="w-full bg-t-surface border border-t-border text-t-primary text-xs pl-9 pr-3 py-2.5 rounded-lg outline-none focus:border-[#c9a96e]/50 placeholder-t-faint"
+            />
+          </div>
+          <select
+            value={catFilter}
+            onChange={(e) => { setCatFilter(e.target.value); setSubFilter(''); }}
+            className="md:col-span-3 bg-t-surface border border-t-border text-t-secondary text-xs px-3 py-2.5 rounded-lg outline-none focus:border-[#c9a96e]/50"
+          >
+            <option value="">All Categories</option>
+            {distinctCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <select
+            value={subFilter}
+            onChange={(e) => setSubFilter(e.target.value)}
+            className="md:col-span-2 bg-t-surface border border-t-border text-t-secondary text-xs px-3 py-2.5 rounded-lg outline-none focus:border-[#c9a96e]/50"
+          >
+            <option value="">All Subcategories</option>
+            {distinctSubcategories.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+            className="md:col-span-2 bg-t-surface border border-t-border text-t-secondary text-xs px-3 py-2.5 rounded-lg outline-none focus:border-[#c9a96e]/50"
+          >
+            <option value="newest">Sort: Newest</option>
+            <option value="name">Sort: Name A–Z</option>
+            <option value="completion_asc">Completion: Low → High</option>
+            <option value="completion_desc">Completion: High → Low</option>
+            <option value="price_desc">Price: High → Low</option>
+          </select>
+        </div>
+
+        {/* Completion Filter Pills */}
+        <div className="flex flex-wrap gap-1.5">
+          {FILTER_OPTIONS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => setFilterKey(f.key)}
+              className={`px-3 py-1 rounded-full text-[11px] border transition-colors ${
+                filterKey === f.key
+                  ? 'bg-[#c9a96e] border-[#c9a96e] text-black font-semibold'
+                  : 'bg-t-surface border-t-border text-t-secondary hover:border-[#c9a96e]/40 hover:text-t-primary'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Products Completion Table */}
       {loading ? (
-        <div className="space-y-3">{[...Array(4)].map((_, i) => <div key={i} className="h-16 shimmer rounded-xl" />)}</div>
-      ) : products.length === 0 ? (
-        <div className="text-center py-20 text-t-faint"><Package size={48} className="mx-auto mb-4 opacity-20" /><p>No products yet.</p></div>
+        <div className="space-y-3">
+          {[...Array(6)].map((_, i) => <div key={i} className="h-16 shimmer rounded-xl" />)}
+        </div>
+      ) : paged.length === 0 ? (
+        <div className="text-center py-20 text-t-faint bg-t-card border border-t-border rounded-2xl">
+          <Package size={48} className="mx-auto mb-3 opacity-20" />
+          <p className="text-sm">No products match the current filters.</p>
+        </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-t-border text-t-muted text-xs uppercase tracking-wider">
-                <th className="text-left py-3 pr-4 font-normal">Product</th>
-                <th className="text-left py-3 pr-4 font-normal">Category</th>
-                <th className="text-left py-3 pr-4 font-normal">Price</th>
-                <th className="text-left py-3 pr-4 font-normal">Flags</th>
-                <th className="text-right py-3 font-normal">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-t-border">
-              {products.map(p => (
-                <tr key={p._id} className="group hover:bg-t-card transition-colors">
-                  <td className="py-4 pr-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg overflow-hidden bg-t-card flex-shrink-0">
-                        {p.images?.[0] && <img src={p.images[0]} alt={p.name} className="w-full h-full object-cover" />}
-                      </div>
-                      <div>
-                        <p className="text-t-primary font-medium">{p.name}</p>
-                        {p.badge && <span className="text-[10px] bg-[#c9a96e]/20 text-[#c9a96e] px-2 py-0.5 rounded-full">{p.badge}</span>}
-                      </div>
-                    </div>
-                  </td>
-                   <td className="py-4 pr-4 text-t-secondary">{p.category}{p.subcategory && <span className="block text-t-faint text-xs">{p.subcategory}</span>}</td>
-                  <td className="py-4 pr-4">
-                    <span className="text-[#c9a96e] font-medium">৳{(Number(p.price) || 0).toLocaleString()}</span>
-                    {p.originalPrice && <span className="text-t-faint text-xs line-through ml-2">৳{p.originalPrice.toLocaleString()}</span>}
-                  </td>
-                  <td className="py-4 pr-4">
-                    <div className="flex gap-1.5 flex-wrap">
-                      {p.featured   && <span className="text-[10px] bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded-full">Featured</span>}
-                      {p.newArrival && <span className="text-[10px] bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full">New</span>}
-                      {!p.inStock   && <span className="text-[10px] bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full">Out</span>}
-                    </div>
-                  </td>
-                  <td className="py-4 text-right">
-                    <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button onClick={() => setForm(p)} className="p-1.5 text-t-muted hover:text-[#c9a96e] transition-colors"><Pencil size={14} /></button>
-                      <button onClick={() => setConfirm(p._id)} className="p-1.5 text-t-muted hover:text-red-400 transition-colors"><Trash2 size={14} /></button>
-                    </div>
-                  </td>
+        <div className="bg-t-card border border-t-border rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-t-border bg-t-surface/70 text-[10px] uppercase tracking-wider text-t-faint">
+                  <th className="py-3.5 px-4">Product</th>
+                  <th className="py-3.5 px-3">Category</th>
+                  <th className="py-3.5 px-3 text-center">Gallery</th>
+                  <th className="py-3.5 px-3 text-center">Showcase</th>
+                  <th className="py-3.5 px-3 text-center">Total Img</th>
+                  <th className="py-3.5 px-3">Completion</th>
+                  <th className="py-3.5 px-3">Status</th>
+                  <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-t-border">
+                {paged.map(({ product: p, stats }) => {
+                  const thumb = getNormalizedGallerySlots(p).find((s) => s.url)?.url || p.images?.[0] || '';
+                  const isDraft = p.publishStatus === 'draft';
+
+                  return (
+                    <tr key={p._id} className="hover:bg-t-elevated/60 transition-colors">
+                      {/* Thumbnail + Name + Model */}
+                      <td className="py-3 px-4 min-w-[230px]">
+                        <div className="flex items-center gap-3">
+                          <div className="w-11 h-11 rounded-lg overflow-hidden bg-t-surface border border-t-border shrink-0">
+                            {thumb ? (
+                              <img src={optimizeImageUrl(thumb, { width: 120 })} alt={p.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-t-faint">
+                                <Package size={16} />
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-t-primary font-medium truncate max-w-[200px]">{p.name}</p>
+                            <p className="text-t-faint text-[11px] truncate">
+                              {p.modelCode || p.sku ? `${p.modelCode || p.sku} · ` : ''}
+                              ৳{(Number(p.price) || 0).toLocaleString()}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Category */}
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span className="text-t-secondary block">{p.category}</span>
+                        {p.subcategory && <span className="text-[10px] text-t-faint">{p.subcategory}</span>}
+                      </td>
+
+                      {/* Gallery Count */}
+                      <td className="py-3 px-3 text-center whitespace-nowrap">
+                        <span className={`px-2 py-0.5 rounded-full font-medium ${stats.galleryCount >= 4 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-t-surface text-t-secondary'}`}>
+                          {stats.galleryCount}/4
+                        </span>
+                      </td>
+
+                      {/* Showcase Count */}
+                      <td className="py-3 px-3 text-center whitespace-nowrap">
+                        <span className={`px-2 py-0.5 rounded-full font-medium ${stats.showcaseCount >= 4 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-t-surface text-t-secondary'}`}>
+                          {stats.showcaseCount}/4
+                        </span>
+                      </td>
+
+                      {/* Total Images */}
+                      <td className="py-3 px-3 text-center whitespace-nowrap text-t-secondary font-medium">
+                        {stats.totalImages}/8
+                      </td>
+
+                      {/* Completion % + Missing Details Popover */}
+                      <td className="py-3 px-3 min-w-[150px] relative">
+                        <button
+                          type="button"
+                          onClick={() => setMissingPopoverId((cur) => (cur === p._id ? null : p._id))}
+                          title={stats.missingItems.length ? `Missing: ${stats.missingItems.join(', ')}` : 'All sections complete'}
+                          className="w-full text-left group"
+                        >
+                          <div className="flex items-center justify-between text-[11px] mb-1">
+                            <span className="text-t-primary font-semibold">{stats.percentage}%</span>
+                            <span className="text-[10px] text-t-faint inline-flex items-center gap-0.5 group-hover:text-[#c9a96e]">
+                              {stats.status}
+                              {stats.missingItems.length > 0 && <Info size={10} />}
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 rounded-full bg-t-surface overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${
+                                stats.status === 'Complete'
+                                  ? 'bg-emerald-400'
+                                  : stats.status === 'In Progress'
+                                    ? 'bg-[#c9a96e]'
+                                    : 'bg-amber-500/80'
+                              }`}
+                              style={{ width: `${stats.percentage}%` }}
+                            />
+                          </div>
+                        </button>
+
+                        {missingPopoverId === p._id && stats.missingItems.length > 0 && (
+                          <div className="absolute z-30 left-3 top-full mt-1 w-56 bg-[#0b0b0a] border border-[#c9a96e]/30 rounded-xl p-3 shadow-2xl">
+                            <p className="text-[10px] uppercase tracking-wider text-[#c9a96e] font-semibold mb-1.5">
+                              Missing Fields
+                            </p>
+                            <ul className="space-y-1 text-[11px] text-t-secondary">
+                              {stats.missingItems.map((m) => (
+                                <li key={m}>• {m}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </td>
+
+                      {/* Published Status (independent from content completion) */}
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                            isDraft
+                              ? 'bg-amber-500/15 text-amber-400 border border-amber-500/25'
+                              : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
+                          }`}
+                        >
+                          {isDraft ? 'Draft' : 'Published'}
+                        </span>
+                      </td>
+
+                      {/* Actions */}
+                      <td className="py-3 px-4 whitespace-nowrap text-right">
+                        <div className="inline-flex items-center gap-1">
+                          <a
+                            href={`/products/${p._id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="View Product"
+                            className="p-1.5 rounded-lg text-t-muted hover:text-t-primary hover:bg-t-surface transition-colors"
+                          >
+                            <Eye size={14} />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => setEditorProduct(p)}
+                            title="Edit Full Product"
+                            className="p-1.5 rounded-lg text-t-muted hover:text-[#c9a96e] hover:bg-t-surface transition-colors"
+                          >
+                            <Pencil size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setQuickMediaProduct(p)}
+                            title="Quick Media Update (8 Slots)"
+                            className="p-1.5 rounded-lg text-t-muted hover:text-[#c9a96e] hover:bg-t-surface transition-colors"
+                          >
+                            <ImageIcon size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setQuickInfoProduct(p)}
+                            title="Quick Information Update"
+                            className="p-1.5 rounded-lg text-t-muted hover:text-[#c9a96e] hover:bg-t-surface transition-colors"
+                          >
+                            <FileText size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDelete(p._id)}
+                            title="Delete Product"
+                            className="p-1.5 rounded-lg text-t-muted hover:text-red-400 hover:bg-t-surface transition-colors"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="px-4 py-3 border-t border-t-border flex items-center justify-between text-xs text-t-muted">
+              <span>
+                Page {page} of {totalPages} ({filtered.length} items)
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="p-1.5 rounded-lg border border-t-border hover:border-[#c9a96e]/40 disabled:opacity-30"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="p-1.5 rounded-lg border border-t-border hover:border-[#c9a96e]/40 disabled:opacity-30"
+                >
+                  <ChevronRight size={14} />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </AdminShell>
