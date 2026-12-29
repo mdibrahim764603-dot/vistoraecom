@@ -8,11 +8,9 @@ const FALLBACK_COL1: Item[] = [
   { img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80', label: 'Mosaic Tiles', cat: 'Tiles' },
   { img: 'https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=400&q=80', label: 'Modern Basin', cat: 'Sanitaryware' },
   { img: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=80', label: 'Kitchen Sink', cat: 'Kitchenware' },
-  { img: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=400&q=80', label: 'Glass Shower', cat: 'Showers' },
 ];
 const FALLBACK_COL2: Item[] = [
   { img: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=400&q=80', label: 'Gold Faucet', cat: 'Faucets' },
-  { img: 'https://images.unsplash.com/photo-1618221469555-7f3ad97540d6?w=400&q=80', label: 'Marble Floor', cat: 'Tiles' },
   { img: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=400&q=80', label: 'Smart Toilet', cat: 'Sanitaryware' },
   { img: 'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?w=400&q=80', label: 'Rain Shower', cat: 'Showers' },
   { img: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=400&q=80', label: 'Towel Rail', cat: 'Bathware' },
