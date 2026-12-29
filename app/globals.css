@@ -355,3 +355,24 @@ body {
   --social-brand-color: #ff0000;
   --social-hover-fill: #ff0000;
 }
+
+/* ─── Animated luxury gold shimmer text ─── */
+@keyframes gold-shimmer-sweep {
+  0%   { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+.collection-gold-shimmer {
+  background: linear-gradient(
+    110deg,
+    #b68d4a 0%,
+    #d4b276 28%,
+    #fff1d0 48%,
+    #c9a96e 68%,
+    #b68d4a 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gold-shimmer-sweep 5s linear infinite;
+}

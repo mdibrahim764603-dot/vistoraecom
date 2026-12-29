@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { Star, ChevronDown, Search } from 'lucide-react';
+import { motion } from 'framer-motion';
 import type { Product } from '@/components/ProductsSection';
 
 function getPriceBounds(items: Product[]) {
@@ -99,17 +100,62 @@ export default function ProductsPage() {
     <div className="min-h-screen bg-t-bg">
       <Navbar />
 
-      <div className="relative h-52 overflow-hidden">
-        <img src={banner} alt="" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-black/70" />
-        <div className="absolute inset-0 flex items-center justify-center flex-col text-center">
-          <p className="text-[#c9a96e] text-xs tracking-[0.4em] uppercase mb-3">Our Collection</p>
-          <h1 className="text-white text-4xl font-light">All <span className="gold-text font-bold">Products</span></h1>
-          <div className="flex items-center gap-2 mt-3 text-white/40 text-xs">
-            <Link href="/" className="hover:text-[#c9a96e] transition-colors">Home</Link>
-            <span>/</span>
-            <span>Products</span>
-          </div>
+      <div className="relative h-56 md:h-64 overflow-hidden">
+        <motion.img
+          src={banner}
+          alt="Our Collection"
+          initial={{ scale: 1.08 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/65 to-black/50" />
+        <div className="absolute inset-0 flex items-center justify-center flex-col text-center px-6">
+          <h1
+            aria-label="Our Collection"
+            className="text-4xl sm:text-5xl md:text-6xl tracking-[0.06em] flex flex-wrap items-center justify-center gap-x-4"
+          >
+            <span className="inline-flex text-white font-light">
+              {'Our'.split('').map((ch, idx) => (
+                <motion.span
+                  key={`our-${idx}`}
+                  initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{
+                    duration: 0.65,
+                    delay: idx * 0.055,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="inline-block"
+                >
+                  {ch}
+                </motion.span>
+              ))}
+            </span>
+            <span className="inline-flex font-bold">
+              {'Collection'.split('').map((ch, idx) => (
+                <motion.span
+                  key={`col-${idx}`}
+                  initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{
+                    duration: 0.65,
+                    delay: (idx + 4) * 0.055,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="inline-block collection-gold-shimmer"
+                >
+                  {ch}
+                </motion.span>
+              ))}
+            </span>
+          </h1>
+          <motion.div
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{ duration: 0.9, delay: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-4 h-[2px] w-28 sm:w-36 origin-center bg-gradient-to-r from-transparent via-[#c9a96e] to-transparent"
+          />
         </div>
       </div>
 
