@@ -110,7 +110,7 @@ function ProductsPageContent() {
     <div className="min-h-screen bg-t-bg">
       <Navbar />
 
-      <div className="relative h-56 md:h-64 overflow-hidden">
+      <div className="relative w-full aspect-[4/1] min-h-[200px] overflow-hidden">
         <motion.img
           src={banner}
           alt="Our Collection"

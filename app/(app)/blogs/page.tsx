@@ -48,7 +48,7 @@ export default function BlogsPage() {
       <Navbar />
 
       {/* Hero */}
-      <div className="relative h-72 md:h-96 overflow-hidden">
+      <div className="relative w-full aspect-[4/1] min-h-[200px] overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1618221469555-7f3ad97540d6?w=1600&q=80"
           alt="VISTORA Blogs"

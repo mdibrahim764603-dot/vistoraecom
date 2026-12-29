@@ -33,7 +33,7 @@ export default function UpcomingPage() {
       <Navbar />
 
       {/* Hero */}
-      <div className="relative h-72 md:h-96 overflow-hidden">
+      <div className="relative w-full aspect-[4/1] min-h-[200px] overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=1600&q=80"
           alt="Upcoming Collection"

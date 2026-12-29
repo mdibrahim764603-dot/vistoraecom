@@ -33,7 +33,7 @@ export default function NewsAndPrPage() {
       <Navbar />
 
       {/* Hero */}
-      <div className="relative h-72 md:h-96 overflow-hidden">
+      <div className="relative w-full aspect-[4/1] min-h-[200px] overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1600&q=80"
           alt="News and PR"

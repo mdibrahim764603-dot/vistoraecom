@@ -56,7 +56,7 @@ export default function OurStoryPage() {
       <main className="min-h-screen bg-t-bg">
 
         {/* ── Hero Banner ── */}
-        <div className="relative h-[55vh] min-h-[400px] overflow-hidden">
+        <div className="relative w-full aspect-[4/1] min-h-[200px] overflow-hidden">
           <img
             src={data.heroImage || DEFAULT.heroImage}
             alt="Our Story"

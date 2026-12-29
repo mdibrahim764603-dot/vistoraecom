@@ -250,7 +250,7 @@ function CategoryPageContent() {
       </div>
 
       {/* Hero banner */}
-      <div className="relative h-64 md:h-80 overflow-hidden">
+      <div className="relative w-full aspect-[4/1] min-h-[200px] overflow-hidden">
         {info.image && (
           <img src={info.image} alt={info.name} className="w-full h-full object-cover" />
         )}

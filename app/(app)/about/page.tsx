@@ -89,7 +89,7 @@ export default function AboutPage() {
       <Navbar />
 
       {/* Hero */}
-      <div className="relative h-72 md:h-96 overflow-hidden">
+      <div className="relative w-full aspect-[4/1] min-h-[200px] overflow-hidden">
         <img
           src={data.heroImage}
           alt="About VISTORA"
