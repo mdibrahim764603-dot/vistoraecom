@@ -1,5 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -41,7 +42,10 @@ const SORTS = [
 
 const DEFAULT_BANNER = 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=1600&q=80';
 
-export default function ProductsPage() {
+function ProductsPageContent() {
+  const searchParams = useSearchParams();
+  const isNewArrivalsOnly = searchParams.get('newArrival') === 'true';
+
   const [products, setProducts] = useState<Product[]>([]);
   const [banner, setBanner]     = useState(DEFAULT_BANNER);
   const [cat, setCat] = useState('All');
@@ -58,16 +62,22 @@ export default function ProductsPage() {
       setPriceRange({ min: limits.min, max: limits.max });
     };
 
-    fetch('/api/products').then(r => r.json()).then(d => {
-      const items = d.success && Array.isArray(d.data) && d.data.length ? d.data : PLACEHOLDER;
-      updateProducts(items);
-    }).catch(() => updateProducts(PLACEHOLDER));
+    const url = isNewArrivalsOnly ? '/api/products?newArrival=true' : '/api/products';
+    fetch(url).then(r => r.json()).then(d => {
+      if (isNewArrivalsOnly) {
+        const items = d.success && Array.isArray(d.data) ? d.data.filter((p: Product) => p.newArrival === true) : [];
+        updateProducts(items);
+      } else {
+        const items = d.success && Array.isArray(d.data) && d.data.length ? d.data : PLACEHOLDER;
+        updateProducts(items);
+      }
+    }).catch(() => updateProducts(isNewArrivalsOnly ? [] : PLACEHOLDER));
 
     fetch('/api/admin/page-banners?page=products').then(r => r.json()).then(d => {
       const img = d.data?.[0]?.image;
       if (img) setBanner(img);
     }).catch(() => {});
-  }, []);
+  }, [isNewArrivalsOnly]);
 
   const rangeSpan = Math.max(1, priceLimits.sliderMax - priceLimits.min);
   const minThumbPosition = ((priceRange.min - priceLimits.min) / rangeSpan) * 100;
@@ -112,13 +122,13 @@ export default function ProductsPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/65 to-black/50" />
         <div className="absolute inset-0 flex items-center justify-center flex-col text-center px-6">
           <h1
-            aria-label="Our Collection"
+            aria-label={isNewArrivalsOnly ? 'New Arrivals' : 'Our Collection'}
             className="text-4xl sm:text-5xl md:text-6xl tracking-[0.06em] flex flex-wrap items-center justify-center gap-x-4"
           >
             <span className="inline-flex text-white font-light">
-              {'Our'.split('').map((ch, idx) => (
+              {(isNewArrivalsOnly ? 'New' : 'Our').split('').map((ch, idx) => (
                 <motion.span
-                  key={`our-${idx}`}
+                  key={`w1-${isNewArrivalsOnly}-${idx}`}
                   initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   transition={{
@@ -133,9 +143,9 @@ export default function ProductsPage() {
               ))}
             </span>
             <span className="inline-flex font-bold">
-              {'Collection'.split('').map((ch, idx) => (
+              {(isNewArrivalsOnly ? 'Arrivals' : 'Collection').split('').map((ch, idx) => (
                 <motion.span
-                  key={`col-${idx}`}
+                  key={`w2-${isNewArrivalsOnly}-${idx}`}
                   initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   transition={{
@@ -286,5 +296,22 @@ export default function ProductsPage() {
       </div>
       <Footer />
     </div>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-t-bg">
+          <Navbar />
+          <div className="flex items-center justify-center h-96">
+            <div className="w-8 h-8 border-2 border-[#c9a96e] border-t-transparent rounded-full animate-spin" />
+          </div>
+        </div>
+      }
+    >
+      <ProductsPageContent />
+    </Suspense>
   );
 }

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import { Category } from '@/lib/models/Category';
-import { buildMegaMenuData, type CategoryDoc } from '@/lib/category-hierarchy';
+import { Product } from '@/lib/models/Product';
+import { buildMegaMenuData, type CategoryDoc, type ProductLite } from '@/lib/category-hierarchy';
 
 export async function GET(req: NextRequest) {
   try {
@@ -15,7 +16,12 @@ export async function GET(req: NextRequest) {
       .lean()) as unknown as CategoryDoc[];
 
     if (mode === 'mega-menu') {
-      const menu = buildMegaMenuData(activeCategories);
+      const newArrivalProducts = (await Product.find({ newArrival: true })
+        .select('_id name category subcategory images price newArrival featuredInNewArrivals inStock createdAt')
+        .sort({ createdAt: -1 })
+        .lean()) as unknown as ProductLite[];
+
+      const menu = buildMegaMenuData(activeCategories, newArrivalProducts);
       return NextResponse.json(
         { success: true, data: menu },
         { headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } }

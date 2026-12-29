@@ -13,6 +13,7 @@ export interface IProduct extends Document {
   badge?: string;
   featured: boolean;
   newArrival: boolean;
+  featuredInNewArrivals?: boolean;
   inStock: boolean;
   offers: { icon: string; label: string }[];
   createdAt: Date;
@@ -32,6 +33,7 @@ const ProductSchema = new Schema<IProduct>(
     badge: { type: String },
     featured: { type: Boolean, default: false },
     newArrival: { type: Boolean, default: false },
+    featuredInNewArrivals: { type: Boolean, default: false },
     inStock: { type: Boolean, default: true },
     offers: [{ icon: { type: String }, label: { type: String } }],
   },

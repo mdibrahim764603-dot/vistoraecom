@@ -25,7 +25,7 @@ interface Product {
   descriptionDetail: string; descriptionImage: string;
   price: number; originalPrice?: number; images: string[];
   category: string; subcategory?: string; badge?: string;
-  featured: boolean; newArrival: boolean; inStock: boolean;
+  featured: boolean; newArrival: boolean; featuredInNewArrivals?: boolean; inStock: boolean;
   offers: Offer[];
 }
 
@@ -55,7 +55,7 @@ export default function ProductsPage() {
   const blank: Partial<Product> = {
     name: '', description: '', descriptionDetail: '', descriptionImage: '',
      price: 0, images: [''], category: '', subcategory: '', badge: '',
-    featured: false, newArrival: false, inStock: true,
+    featured: false, newArrival: false, featuredInNewArrivals: false, inStock: true,
     offers: [],
   };
 
@@ -161,8 +161,8 @@ export default function ProductsPage() {
                 <div className="col-span-2">
                   <ImgUpload value={form.images?.[0] || ''} onChange={url => setForm(f => ({ ...f!, images: [url, ...(f!.images?.slice(1) || [])] }))} label="Product Image" />
                 </div>
-                <div className="col-span-2 flex gap-6">
-                  {[{ key: 'featured', label: 'Featured' }, { key: 'newArrival', label: 'New Arrival' }, { key: 'inStock', label: 'In Stock' }].map(({ key, label: lbl }) => (
+                <div className="col-span-2 flex flex-wrap gap-6">
+                  {[{ key: 'featured', label: 'Featured' }, { key: 'newArrival', label: 'New Arrival' }, { key: 'featuredInNewArrivals', label: 'Featured in New Arrivals Menu' }, { key: 'inStock', label: 'In Stock' }].map(({ key, label: lbl }) => (
                     <label key={key} className="flex items-center gap-2 cursor-pointer">
                       <div onClick={() => setForm(f => ({ ...f!, [key]: !f![key as keyof Product] }))}
                         className={`w-10 h-5 rounded-full transition-colors ${form[key as keyof Product] ? 'bg-[#c9a96e]' : 'bg-t-card'} relative`}>

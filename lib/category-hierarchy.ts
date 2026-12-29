@@ -15,10 +15,24 @@ export interface CategoryDoc {
   active?: boolean;
 }
 
+export interface ProductLite {
+  _id: string;
+  name: string;
+  category: string;
+  subcategory?: string;
+  images?: string[];
+  price?: number;
+  newArrival?: boolean;
+  featuredInNewArrivals?: boolean;
+  inStock?: boolean;
+  createdAt?: string | Date;
+}
+
 export interface MegaMenuSubItem {
   _id: string;
   name: string;
   slug: string;
+  href?: string;
   image: string;
   description: string;
 }
@@ -27,6 +41,7 @@ export interface MegaMenuColumn {
   _id: string;
   name: string;
   slug: string;
+  href?: string;
   image: string;
   description: string;
   subcategories: MegaMenuSubItem[];
@@ -36,12 +51,14 @@ export interface MegaMenuFeaturedItem {
   _id: string;
   name: string;
   slug: string;
+  href?: string;
+  eyebrow?: string;
   image: string;
   description: string;
 }
 
 export interface MegaMenuSectionData {
-  section: 'bathware' | 'kitchenware' | 'tiles';
+  section: 'new-arrivals' | 'bathware' | 'kitchenware' | 'tiles';
   label: string;
   viewAllHref: string;
   featured: MegaMenuFeaturedItem[];
@@ -124,6 +141,36 @@ export function getDescendantCategories(
 }
 
 /**
+ * Check in-memory whether a product matches a given category node (consistent with MongoDB filtering).
+ */
+export function productMatchesCategoryNode(product: ProductLite, node: CategoryDoc): boolean {
+  const pCat  = normKey(product.category);
+  const pSub  = normKey(product.subcategory);
+  const pName = normKey(product.name);
+
+  const nName = normKey(node.name);
+  const nSlug = normKey(node.slug);
+
+  if (pCat === nName || pSub === nName) return true;
+  if (nSlug && (pCat === nSlug || pSub === nSlug)) return true;
+
+  if (Array.isArray(node.matchAliases)) {
+    for (const rawAlias of node.matchAliases) {
+      const alias = (rawAlias || '').trim();
+      if (!alias) continue;
+      if (alias.startsWith('name:')) {
+        if (pName === normKey(alias.slice(5))) return true;
+      } else {
+        const aKey = normKey(alias);
+        if (pCat === aKey || pSub === aKey) return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+/**
  * Build MongoDB $or filter clauses matching products belonging to a set of category nodes.
  */
 export function buildProductOrClausesForNodes(
@@ -171,9 +218,12 @@ export function buildProductOrClausesForNodes(
 }
 
 /**
- * Build the structured Mega Menu payload for bathware, kitchenware, and tiles.
+ * Build the structured Mega Menu payload for New Arrivals, Bathware, Kitchenware, and Tiles.
  */
-export function buildMegaMenuData(categories: CategoryDoc[]): Record<string, MegaMenuSectionData> {
+export function buildMegaMenuData(
+  categories: CategoryDoc[],
+  newArrivalProducts: ProductLite[] = []
+): Record<string, MegaMenuSectionData> {
   const activeMenuCats = categories
     .filter((c) => c.active !== false && c.showInMenu !== false)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
@@ -185,8 +235,6 @@ export function buildMegaMenuData(categories: CategoryDoc[]): Record<string, Meg
       (c) => normKey(c.menuSection) === sec.section
     );
 
-    // Top-level columns within this menu section: categories whose parentCategory is empty
-    // or whose parentCategory equals the section name itself (e.g. "Bathware")
     const topLevel = sectionCats.filter((c) => {
       const p = normKey(c.parentCategory);
       return !p || p === sec.section;
@@ -205,6 +253,7 @@ export function buildMegaMenuData(categories: CategoryDoc[]): Record<string, Meg
           _id: String(s._id),
           name: s.name.trim(),
           slug: s.slug,
+          href: `/category/${encodeURIComponent(s.slug)}`,
           image: s.menuImage || s.image || '',
           description: s.description || '',
         }));
@@ -213,13 +262,13 @@ export function buildMegaMenuData(categories: CategoryDoc[]): Record<string, Meg
         _id: String(col._id),
         name: col.name.trim(),
         slug: col.slug,
+        href: `/category/${encodeURIComponent(col.slug)}`,
         image: col.menuImage || col.image || '',
         description: col.description || '',
         subcategories: subs,
       };
     });
 
-    // Featured left-hand showcase images (up to 2)
     const explicitFeatured = sectionCats
       .filter((c) => c.featuredInMenu && (c.menuImage || c.image))
       .slice(0, 2);
@@ -233,6 +282,8 @@ export function buildMegaMenuData(categories: CategoryDoc[]): Record<string, Meg
       _id: String(f._id),
       name: f.name.trim(),
       slug: f.slug,
+      href: `/category/${encodeURIComponent(f.slug)}`,
+      eyebrow: 'Featured',
       image: f.menuImage || f.image || '',
       description: f.description || '',
     }));
@@ -245,6 +296,79 @@ export function buildMegaMenuData(categories: CategoryDoc[]): Record<string, Meg
       columns,
     };
   }
+
+  // Build New Arrivals Mega Menu dynamically from active New Arrival products
+  const activeNewArrivals = newArrivalProducts.filter((p) => p.newArrival === true);
+  const allActiveCats = categories
+    .filter((c) => c.active !== false)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
+
+  // Featured product images: prioritize admin-selected featuredInNewArrivals, then latest published New Arrivals
+  const withImage = activeNewArrivals.filter((p) => Boolean(p.images?.[0]));
+  const manuallyFeatured = withImage.filter((p) => p.featuredInNewArrivals === true);
+  const remainingLatest = withImage.filter((p) => p.featuredInNewArrivals !== true);
+  const featuredProducts = [...manuallyFeatured, ...remainingLatest].slice(0, 2);
+
+  const newArrivalsFeatured: MegaMenuFeaturedItem[] = featuredProducts.map((p) => ({
+    _id: String(p._id),
+    name: p.name.trim(),
+    slug: String(p._id),
+    href: `/products/${encodeURIComponent(String(p._id))}`,
+    eyebrow: 'New Arrival',
+    image: p.images?.[0] || '',
+    description: p.category || '',
+  }));
+
+  const newArrivalsColumns: MegaMenuColumn[] = [];
+
+  for (const sec of MENU_SECTIONS) {
+    const sectionCats = allActiveCats.filter((c) => normKey(c.menuSection) === sec.section);
+
+    // Subcategories under this section that have at least 1 New Arrival product
+    const matchingSubItems: MegaMenuSubItem[] = [];
+    const seenSubIds = new Set<string>();
+
+    for (const cat of sectionCats) {
+      // Check direct product match on this category
+      const hasDirectMatch = activeNewArrivals.some((p) => productMatchesCategoryNode(p, cat));
+      if (hasDirectMatch && !seenSubIds.has(String(cat._id))) {
+        seenSubIds.add(String(cat._id));
+        matchingSubItems.push({
+          _id: String(cat._id),
+          name: cat.name.trim(),
+          slug: cat.slug,
+          href: `/category/${encodeURIComponent(cat.slug)}?newArrival=true`,
+          image: cat.menuImage || cat.image || '',
+          description: cat.description || '',
+        });
+      }
+    }
+
+    // Also check if any New Arrival product belongs directly to the section (e.g. category: "Bathware")
+    const hasSectionDirectProduct = activeNewArrivals.some(
+      (p) => normKey(p.category) === sec.section || normKey(p.category) === normKey(sec.label)
+    );
+
+    if (matchingSubItems.length > 0 || hasSectionDirectProduct) {
+      newArrivalsColumns.push({
+        _id: `na-${sec.section}`,
+        name: sec.label,
+        slug: sec.section,
+        href: `/category/${sec.section}?newArrival=true`,
+        image: '',
+        description: `Latest ${sec.label.toLowerCase()} additions`,
+        subcategories: matchingSubItems,
+      });
+    }
+  }
+
+  result['new-arrivals'] = {
+    section: 'new-arrivals',
+    label: 'New Arrivals',
+    viewAllHref: '/products?newArrival=true',
+    featured: newArrivalsFeatured,
+    columns: newArrivalsColumns,
+  };
 
   return result;
 }

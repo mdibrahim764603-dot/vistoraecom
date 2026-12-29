@@ -1,6 +1,6 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'next/navigation';
+import { Suspense, useState, useEffect, useMemo } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ShoppingCart, Package, ChevronRight } from 'lucide-react';
 import Navbar from '@/components/Navbar';
@@ -27,11 +27,14 @@ const CATEGORY_DEFAULTS: Record<string, { name: string; description: string; ima
   faucets:      { name: 'Faucets',      description: 'Precision-engineered taps for every need', image: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=1200&q=80' },
 };
 
-export default function CategoryPage() {
+function CategoryPageContent() {
   const params = useParams<{ slug: string }>();
+  const searchParams = useSearchParams();
   const rawSlug = params?.slug ?? '';
   const slug = decodeURIComponent(rawSlug);
   const slugLower = normKey(slug);
+  const isNewArrivalsOnly = searchParams.get('newArrival') === 'true';
+  const querySuffix = isNewArrivalsOnly ? '?newArrival=true' : '';
 
   const [products, setProducts] = useState<Product[]>([]);
   const [category, setCategory] = useState<CategoryDoc | null>(null);
@@ -48,16 +51,21 @@ export default function CategoryPage() {
 
   useEffect(() => {
     setLoading(true);
+    const prodUrl = `/api/products?category=${encodeURIComponent(slug)}${isNewArrivalsOnly ? '&newArrival=true' : ''}`;
     Promise.all([
       fetch('/api/categories?all=true').then((r) => r.json()),
-      fetch(`/api/products?category=${encodeURIComponent(slug)}`).then((r) => r.json()),
+      fetch(prodUrl).then((r) => r.json()),
     ])
       .then(([catData, prodData]) => {
         const loadedCategories: CategoryDoc[] =
           catData.success && Array.isArray(catData.data) ? catData.data : [];
         const match = findCategoryBySlugOrName(loadedCategories, slug);
         const loadedProducts: Product[] =
-          prodData.success && Array.isArray(prodData.data) ? prodData.data : [];
+          prodData.success && Array.isArray(prodData.data)
+            ? isNewArrivalsOnly
+              ? prodData.data.filter((p: Product) => p.newArrival === true)
+              : prodData.data
+            : [];
 
         setCategories(loadedCategories);
         setCategory(match);
@@ -83,7 +91,7 @@ export default function CategoryPage() {
         setPriceRange({ min: 0, max: 1 });
         setLoading(false);
       });
-  }, [slug]);
+  }, [slug, isNewArrivalsOnly]);
 
   const matchedSection = MENU_SECTIONS.find((s) => s.section === slugLower);
 
@@ -97,15 +105,18 @@ export default function CategoryPage() {
         : defaults.image),
   };
 
-  // Build full dynamic breadcrumb chain: Home > Bathware > BASIN > Counter Top Basin
+  // Build full dynamic breadcrumb chain (prepends New Arrivals when browsing New Arrivals)
   const breadcrumbs = useMemo(() => {
     const trail: { label: string; href: string }[] = [{ label: 'Home', href: '/' }];
+    if (isNewArrivalsOnly) {
+      trail.push({ label: 'New Arrivals', href: '/products?newArrival=true' });
+    }
     const addedKeys = new Set<string>();
 
     if (category?.menuSection) {
       const sec = MENU_SECTIONS.find((s) => s.section === normKey(category.menuSection));
       if (sec && normKey(category.slug) !== sec.section && normKey(category.name) !== sec.section) {
-        trail.push({ label: sec.label, href: sec.viewAllHref });
+        trail.push({ label: sec.label, href: `${sec.viewAllHref}${querySuffix}` });
         addedKeys.add(sec.section);
       }
     }
@@ -124,14 +135,14 @@ export default function CategoryPage() {
     for (const anc of ancestors) {
       const key = normKey(anc.slug);
       if (!addedKeys.has(key)) {
-        trail.push({ label: anc.name.trim(), href: `/category/${encodeURIComponent(anc.slug)}` });
+        trail.push({ label: anc.name.trim(), href: `/category/${encodeURIComponent(anc.slug)}${querySuffix}` });
         addedKeys.add(key);
       }
     }
 
-    trail.push({ label: info.name, href: `/category/${encodeURIComponent(slug)}` });
+    trail.push({ label: info.name, href: `/category/${encodeURIComponent(slug)}${querySuffix}` });
     return trail;
-  }, [category, categories, info.name, slug]);
+  }, [category, categories, info.name, slug, isNewArrivalsOnly, querySuffix]);
 
   // Direct child categories/subcategories for sidebar navigation
   const childCategories = useMemo(() => {
@@ -246,9 +257,13 @@ export default function CategoryPage() {
         <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 max-w-7xl mx-auto">
           <div className="flex items-center gap-4 mb-2">
             <div className="h-px w-8 bg-[#c9a96e]/50" />
-            <span className="text-[#c9a96e] text-xs tracking-[0.3em] uppercase">Collection</span>
+            <span className="text-[#c9a96e] text-xs tracking-[0.3em] uppercase">
+              {isNewArrivalsOnly ? 'New Arrivals' : 'Collection'}
+            </span>
           </div>
-          <h1 className="text-3xl md:text-5xl font-light text-white">{info.name}</h1>
+          <h1 className="text-3xl md:text-5xl font-light text-white">
+            {isNewArrivalsOnly ? `${info.name} — New Arrivals` : info.name}
+          </h1>
           {info.description && (
             <p className="text-white/60 mt-2 text-sm md:text-base max-w-2xl">{info.description}</p>
           )}
@@ -273,14 +288,28 @@ export default function CategoryPage() {
         ) : products.length === 0 ? (
           <div className="text-center py-24 text-t-faint">
             <Package size={56} className="mx-auto mb-4 opacity-20" />
-            <p className="text-xl mb-2">No products yet in {info.name}</p>
+            <p className="text-xl mb-2">
+              {isNewArrivalsOnly
+                ? `No new arrivals yet in ${info.name}`
+                : `No products yet in ${info.name}`}
+            </p>
             <p className="text-sm mb-6">Check back soon — new items are being added.</p>
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#c9a96e] text-black text-xs font-bold uppercase tracking-wider hover:bg-[#e0c080] transition-colors"
-            >
-              Browse All Products
-            </Link>
+            <div className="flex flex-wrap justify-center gap-3">
+              {isNewArrivalsOnly && (
+                <Link
+                  href={`/category/${encodeURIComponent(slug)}`}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border border-[#c9a96e]/40 text-[#c9a96e] text-xs font-semibold uppercase tracking-wider hover:bg-[#c9a96e]/10 transition-colors"
+                >
+                  View All {info.name}
+                </Link>
+              )}
+              <Link
+                href={isNewArrivalsOnly ? '/products?newArrival=true' : '/products'}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#c9a96e] text-black text-xs font-bold uppercase tracking-wider hover:bg-[#e0c080] transition-colors"
+              >
+                {isNewArrivalsOnly ? 'View All New Arrivals' : 'Browse All Products'}
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-8 items-start">
@@ -341,7 +370,7 @@ export default function CategoryPage() {
                         href={`/category/${encodeURIComponent(
                           findCategoryBySlugOrName(categories, category.parentCategory)?.slug ||
                             category.parentCategory
-                        )}`}
+                        )}${querySuffix}`}
                         className="w-full flex items-center justify-between gap-3 px-5 py-3 text-left text-xs font-semibold tracking-wider uppercase text-[#c9a96e] hover:bg-t-bg transition-colors"
                       >
                         <span>All {category.parentCategory}</span>
@@ -353,7 +382,7 @@ export default function CategoryPage() {
                       return (
                         <Link
                           key={item._id}
-                          href={`/category/${encodeURIComponent(item.slug)}`}
+                          href={`/category/${encodeURIComponent(item.slug)}${querySuffix}`}
                           className={`w-full flex items-center justify-between gap-3 px-5 py-3 text-left text-sm transition-colors ${
                             isCurrent
                               ? 'text-[#c9a96e] bg-[#c9a96e]/8 font-medium'
@@ -382,7 +411,7 @@ export default function CategoryPage() {
 
             <div className="min-w-0">
               <p className="text-t-muted text-sm mb-6">
-                {filteredProducts.length} product{filteredProducts.length !== 1 ? 's' : ''}
+                {filteredProducts.length} {isNewArrivalsOnly ? 'new arrival ' : ''}product{filteredProducts.length !== 1 ? 's' : ''}
               </p>
               {filteredProducts.length === 0 ? (
                 <div className="text-center py-20 text-t-faint bg-t-card border border-t-border rounded-2xl">
@@ -453,5 +482,22 @@ export default function CategoryPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function CategoryPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-t-bg">
+          <Navbar />
+          <div className="flex items-center justify-center h-96">
+            <div className="w-8 h-8 border-2 border-[#c9a96e] border-t-transparent rounded-full animate-spin" />
+          </div>
+        </div>
+      }
+    >
+      <CategoryPageContent />
+    </Suspense>
   );
 }
