@@ -7,6 +7,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     await connectDB();
     const { id } = await params;
     const body = await req.json();
+    if (typeof body.matchAliases === 'string') {
+      body.matchAliases = body.matchAliases.split(',').map((s: string) => s.trim()).filter(Boolean);
+    }
     const category = await Category.findByIdAndUpdate(id, body, { new: true });
     if (!category) return NextResponse.json({ success: false, message: 'Not found' }, { status: 404 });
     return NextResponse.json({ success: true, data: category });

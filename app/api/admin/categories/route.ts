@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import { Category } from '@/lib/models/Category';
+import { slugifyCategory } from '@/lib/category-hierarchy';
 
 const DEFAULTS = [
   { name: 'Bathware',     slug: 'bathware',     image: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=800&q=80', description: 'Luxury bath solutions',         order: 0, active: true },
@@ -29,7 +30,10 @@ export async function POST(req: NextRequest) {
   try {
     await connectDB();
     const body = await req.json();
-    if (!body.slug) body.slug = body.name.toLowerCase().replace(/\s+/g, '-');
+    if (!body.slug && body.name) body.slug = slugifyCategory(body.name);
+    if (typeof body.matchAliases === 'string') {
+      body.matchAliases = body.matchAliases.split(',').map((s: string) => s.trim()).filter(Boolean);
+    }
     const category = await Category.create(body);
     return NextResponse.json({ success: true, data: category }, { status: 201 });
   } catch (err) {
