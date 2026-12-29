@@ -7,6 +7,7 @@ import Footer from '@/components/Footer';
 import { Star, ChevronDown, Search } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Product } from '@/components/ProductsSection';
+import { getProductDisplayTitle } from '@/lib/product-system';
 
 function getPriceBounds(items: Product[]) {
   const prices = items
@@ -86,7 +87,7 @@ function ProductsPageContent() {
 
   const filtered = products
     .filter(p => cat === 'All' || p.category === cat)
-    .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.category.toLowerCase().includes(search.toLowerCase()))
+    .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()) || (p.modelCode || '').toLowerCase().includes(search.toLowerCase()) || (p.sku || '').toLowerCase().includes(search.toLowerCase()) || p.category.toLowerCase().includes(search.toLowerCase()))
     .filter(p => {
       const hasPrice = p.price !== undefined && p.price !== null && Number.isFinite(Number(p.price));
       if (!hasPrice) return priceRange.min <= priceLimits.min && priceRange.max >= priceLimits.max;
@@ -278,7 +279,7 @@ function ProductsPageContent() {
               </div>
               <div className="p-4">
                 <p className="text-[#c9a96e]/70 text-[10px] tracking-widest uppercase mb-1">{p.category}</p>
-                <h3 className="text-t-primary font-medium text-sm mb-1">{p.name}</h3>
+                <h3 className="text-t-primary font-medium text-sm mb-1">{getProductDisplayTitle(p)}</h3>
                 <div className="flex items-center gap-1 mb-2">
                   {[1,2,3,4,5].map(s => <Star key={s} size={10} className={s<=4 ? 'text-[#c9a96e] fill-[#c9a96e]' : 'text-t-faint'} />)}
                 </div>

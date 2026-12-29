@@ -1,3 +1,5 @@
+import { getProductDisplayTitle } from '@/lib/product-system';
+
 export interface CategoryDoc {
   _id: string;
   name: string;
@@ -18,6 +20,8 @@ export interface CategoryDoc {
 export interface ProductLite {
   _id: string;
   name: string;
+  modelCode?: string;
+  sku?: string;
   category: string;
   subcategory?: string;
   images?: string[];
@@ -311,7 +315,7 @@ export function buildMegaMenuData(
 
   const newArrivalsFeatured: MegaMenuFeaturedItem[] = featuredProducts.map((p) => ({
     _id: String(p._id),
-    name: p.name.trim(),
+    name: getProductDisplayTitle(p),
     slug: String(p._id),
     href: `/products/${encodeURIComponent(String(p._id))}`,
     eyebrow: 'New Arrival',

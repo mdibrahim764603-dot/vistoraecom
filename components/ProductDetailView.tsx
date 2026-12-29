@@ -5,6 +5,7 @@ import Link from 'next/link';
 import ProductImageZoom from '@/components/ProductImageZoom';
 import {
   getNormalizedGallerySlots,
+  getProductDisplayTitle,
   normalizeProductShowcase,
   optimizeImageUrl,
   type ProductRecord,
@@ -453,8 +454,10 @@ export default function ProductDetailView({
 
   const showRelated = product.relatedConfig?.enabled !== false && related.length > 0;
 
+  const displayTitle = getProductDisplayTitle(product);
+
   const whatsappHref = contact.whatsappNumber
-    ? `https://wa.me/${contact.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi, I'm interested in: ${product.name}${product.modelCode ? ` (${product.modelCode})` : ''}`)}`
+    ? `https://wa.me/${contact.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi, I'm interested in: ${displayTitle}`)}`
     : undefined;
   const callHref = contact.callNumber ? `tel:${contact.callNumber}` : undefined;
 
@@ -599,26 +602,14 @@ export default function ProductDetailView({
           </div>
 
           <h1 className="text-t-primary text-3xl md:text-4xl font-light leading-tight mb-2">
-            {product.name}
+            {displayTitle}
           </h1>
 
-          {(product.modelCode?.trim() || product.sku?.trim()) && (
-            <div className="flex flex-wrap items-center gap-4 text-xs text-t-muted mb-4">
-              {product.modelCode?.trim() && (
-                <span>
-                  Model: <strong className="text-t-secondary font-medium">{product.modelCode}</strong>
-                </span>
-              )}
-              {product.sku?.trim() && (
-                <span>
-                  SKU: <strong className="text-t-secondary font-medium">{product.sku}</strong>
-                </span>
-              )}
-              <span className={product.inStock !== false ? 'text-emerald-400' : 'text-red-400'}>
-                {product.inStock !== false ? '● In Stock' : '● Out of Stock'}
-              </span>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-4 text-xs text-t-muted mb-4">
+            <span className={product.inStock !== false ? 'text-emerald-400' : 'text-red-400'}>
+              {product.inStock !== false ? '● In Stock' : '● Out of Stock'}
+            </span>
+          </div>
 
           {/* Clickable Rating Row */}
           {onOpenReviews && (
@@ -1046,7 +1037,7 @@ export default function ProductDetailView({
                   </div>
                   <div className="p-3">
                     <p className="text-t-secondary text-xs mb-0.5">{p.category}</p>
-                    <p className="text-t-primary text-sm font-medium line-clamp-1">{p.name}</p>
+                    <p className="text-t-primary text-sm font-medium line-clamp-1">{getProductDisplayTitle(p)}</p>
                     <p className="text-[#c9a96e] font-bold text-sm mt-1">
                       ৳{(Number(p.price) || 0).toLocaleString()}
                     </p>

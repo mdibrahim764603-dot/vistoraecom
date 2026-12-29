@@ -11,9 +11,10 @@ import {
   normKey,
   type CategoryDoc,
 } from '@/lib/category-hierarchy';
+import { getProductDisplayTitle } from '@/lib/product-system';
 
 interface Product {
-  _id: string; name: string; description: string; price: number;
+  _id: string; name: string; modelCode?: string; sku?: string; description: string; price: number;
   originalPrice?: number; images: string[]; category: string; subcategory?: string;
   badge?: string; featured: boolean; newArrival: boolean; inStock: boolean;
 }
@@ -456,7 +457,7 @@ function CategoryPageContent() {
                       </div>
 
                       <div className="p-4">
-                        <h3 className="text-t-primary font-medium text-sm mb-1 line-clamp-1">{p.name}</h3>
+                        <h3 className="text-t-primary font-medium text-sm mb-1 line-clamp-1">{getProductDisplayTitle(p)}</h3>
                         {p.description && (
                           <p className="text-t-faint text-xs mb-3 line-clamp-2">{p.description}</p>
                         )}

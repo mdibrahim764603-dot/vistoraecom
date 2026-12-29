@@ -8,7 +8,7 @@ import Footer from '@/components/Footer';
 import ProductDetailView from '@/components/ProductDetailView';
 import { useCart } from '@/lib/store/cart';
 import { trackMetaEvent } from '@/lib/meta-tracking';
-import { getNormalizedGallerySlots, type ProductRecord } from '@/lib/product-system';
+import { getNormalizedGallerySlots, getProductDisplayTitle, type ProductRecord } from '@/lib/product-system';
 import { Star, Check, X, Send, User } from 'lucide-react';
 
 interface FooterConfig {
@@ -379,7 +379,7 @@ export default function ProductDetail() {
     for (let i = 0; i < qty; i++) {
       addItem({
         _id: product._id,
-        name: product.name,
+        name: getProductDisplayTitle(product),
         price: product.price,
         image: primaryImage,
         category: product.category,
@@ -459,7 +459,7 @@ export default function ProductDetail() {
             </>
           )}
           <span>/</span>
-          <span className="text-t-secondary">{product.name}</span>
+          <span className="text-t-secondary">{getProductDisplayTitle(product)}</span>
         </div>
       </div>
 

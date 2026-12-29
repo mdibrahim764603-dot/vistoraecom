@@ -317,6 +317,28 @@ export function defaultShowcaseColumn(): IShowcaseColumn {
  * Non-destructive read normalizer: maps legacy single-image products into Gallery Slot 01
  * without modifying MongoDB or inventing any fake fields.
  */
+export function getProductDisplayTitle(product: {
+  modelCode?: string | null;
+  sku?: string | null;
+  name?: string | null;
+}): string {
+  const model = product.modelCode?.trim();
+  if (model) return model;
+
+  const sku = product.sku?.trim();
+  if (sku) return sku;
+
+  const rawName = product.name?.trim() || '';
+  if (!rawName) return '';
+
+  // Extract product code from legacy descriptive titles when modelCode/sku are unset
+  const matches = rawName.match(/\b[A-Z]{2,}(?:-[A-Z0-9]+)+\b/gi) || [];
+  const withDigit = matches.find((m) => /\d/.test(m));
+  if (withDigit) return withDigit.trim();
+
+  return rawName;
+}
+
 export function getNormalizedGallerySlots(product: Partial<ProductRecord>): IGalleryImage[] {
   const existing = Array.isArray(product.galleryImages) ? product.galleryImages : [];
   const legacyUrls = Array.isArray(product.images) ? product.images.filter((u) => Boolean(u && u.trim())) : [];

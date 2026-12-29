@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Card3D from './Card3D';
 import { Star, ArrowRight } from 'lucide-react';
+import { getProductDisplayTitle } from '@/lib/product-system';
 
 export interface Product {
-  _id: string; name: string; description: string; price: number;
+  _id: string; name: string; modelCode?: string; sku?: string; description: string; price: number;
   originalPrice?: number; images: string[]; category: string;
   badge?: string; featured: boolean; newArrival: boolean;
 }
@@ -54,7 +55,7 @@ function ProductCard({
 
         <div className="p-4">
           <p className="text-[#c9a96e]/70 text-[10px] tracking-widest uppercase mb-1">{product.category}</p>
-          <h3 className="text-t-primary font-medium text-sm mb-1 leading-tight">{product.name}</h3>
+          <h3 className="text-t-primary font-medium text-sm mb-1 leading-tight">{getProductDisplayTitle(product)}</h3>
           <p className="text-t-muted text-xs mb-3 line-clamp-1">{product.description}</p>
           <div className="flex items-center gap-1 mb-3">
             {[1, 2, 3, 4, 5].map(s => (

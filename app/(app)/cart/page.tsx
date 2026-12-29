@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useCart } from '@/lib/store/cart';
+import { getProductDisplayTitle } from '@/lib/product-system';
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, Truck } from 'lucide-react';
 
 const SHIPPING_THRESHOLD = 50000;
@@ -63,7 +64,7 @@ export default function CartPage() {
                 <div className="flex-1 min-w-0">
                   <p className="text-[#c9a96e] text-[10px] tracking-widest uppercase mb-0.5">{item.category}</p>
                   <Link href={`/products/${item._id}`}>
-                    <h3 className="text-t-primary font-medium text-sm hover:text-[#c9a96e] transition-colors line-clamp-1">{item.name}</h3>
+                    <h3 className="text-t-primary font-medium text-sm hover:text-[#c9a96e] transition-colors line-clamp-1">{getProductDisplayTitle({ name: item.name })}</h3>
                   </Link>
                   <p className="text-[#c9a96e] font-bold mt-1">৳{item.price.toLocaleString()}</p>
                 </div>
