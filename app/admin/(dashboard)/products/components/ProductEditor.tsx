@@ -128,10 +128,15 @@ export default function ProductEditor({
   );
   const [dragFeatIdx, setDragFeatIdx] = useState<number | null>(null);
 
-  // Section 04: Technical Specifications
+  // Section 04: Technical Specifications + Optional Detail Notes
   const [specifications, setSpecifications] = useState<IProductSpecification[]>(
     initialProduct?.specifications || []
   );
+  const [detailNotes, setDetailNotes] = useState({
+    flush: initialProduct?.detailNotes?.flush || '',
+    finish: initialProduct?.detailNotes?.finish || '',
+    fit: initialProduct?.detailNotes?.fit || '',
+  });
 
   // Section 05: Showcase
   const [showcase, setShowcase] = useState<Required<IProductShowcase>>(() =>
@@ -232,6 +237,7 @@ export default function ProductEditor({
       offers,
       keyFeatures,
       specifications,
+      detailNotes,
       showcase,
       seo,
       relatedConfig,
@@ -241,7 +247,7 @@ export default function ProductEditor({
     descriptionImage, computedPricing, gallerySlots, category, subcategory,
     colorsText, finishesText, badge, featured, newArrival, featuredInNewArrivals,
     inStock, visibility, publishStatus, offers, keyFeatures, specifications,
-    showcase, relatedConfig,
+    detailNotes, showcase, relatedConfig,
   ]);
 
   const completion = useMemo(() => computeProductCompletion(draftRecord), [draftRecord]);
@@ -327,6 +333,7 @@ export default function ProductEditor({
         offers,
         keyFeatures: keyFeatures.map((f, i) => ({ ...f, order: i })),
         specifications: specifications.map((s, i) => ({ ...s, order: i })),
+        detailNotes,
         showcase,
         seo,
         relatedConfig,
@@ -1004,6 +1011,48 @@ export default function ProductEditor({
                   })}
                 </div>
               )}
+
+              {/* Optional Flush / Finish / Before-Installation Notes */}
+              <div className="mt-6 pt-6 border-t border-t-border space-y-4">
+                <div>
+                  <h5 className="text-t-primary font-medium text-sm">Specification Notes &amp; Fit Check (Optional)</h5>
+                  <p className="text-t-faint text-xs mt-0.5">
+                    Displayed directly below the Technical Specifications table. Leave blank to hide.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className={label}>Flush / Function Note</label>
+                    <textarea
+                      rows={2}
+                      value={detailNotes.flush}
+                      onChange={(e) => { setDetailNotes({ ...detailNotes, flush: e.target.value }); markDirty(); }}
+                      className={inp}
+                      placeholder="e.g. Water sweeps around the bowl and spirals towards the outlet."
+                    />
+                  </div>
+                  <div>
+                    <label className={label}>Surface Finish Note</label>
+                    <textarea
+                      rows={2}
+                      value={detailNotes.finish}
+                      onChange={(e) => { setDetailNotes({ ...detailNotes, finish: e.target.value }); markDirty(); }}
+                      className={inp}
+                      placeholder="e.g. A 1 mm nano glaze follows the curves of the white body."
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className={label}>Before Installation / Fit Check Note</label>
+                  <textarea
+                    rows={2}
+                    value={detailNotes.fit}
+                    onChange={(e) => { setDetailNotes({ ...detailNotes, fit: e.target.value }); markDirty(); }}
+                    className={inp}
+                    placeholder="e.g. Confirm whether your floor outlet needs the 300 mm or 400 mm S-trap option."
+                  />
+                </div>
+              </div>
             </div>
           )}
 

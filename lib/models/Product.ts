@@ -88,6 +88,12 @@ export interface IRelatedProductsConfig {
   productIds?: string[];
 }
 
+export interface IProductDetailNotes {
+  flush?: string;
+  finish?: string;
+  fit?: string;
+}
+
 export interface IProduct extends Document {
   name: string;
   modelCode?: string;
@@ -115,6 +121,7 @@ export interface IProduct extends Document {
   offers: { icon: string; label: string }[];
   keyFeatures?: IKeyFeature[];
   specifications?: IProductSpecification[];
+  detailNotes?: IProductDetailNotes;
   showcase?: IProductShowcase;
   seo?: IProductSeo;
   relatedConfig?: IRelatedProductsConfig;
@@ -231,6 +238,11 @@ const ProductSchema = new Schema<IProduct>(
     offers: [{ icon: { type: String }, label: { type: String } }],
     keyFeatures: { type: [KeyFeatureSchema], default: [] },
     specifications: { type: [SpecificationSchema], default: [] },
+    detailNotes: {
+      flush: { type: String, default: '' },
+      finish: { type: String, default: '' },
+      fit: { type: String, default: '' },
+    },
     showcase: {
       image05: { type: ShowcaseBannerSchema, default: undefined },
       image06: { type: ShowcaseColumnSchema, default: undefined },

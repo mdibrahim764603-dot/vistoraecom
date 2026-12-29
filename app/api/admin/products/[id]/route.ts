@@ -55,6 +55,13 @@ async function applySafeUpdate(id: string, body: Record<string, unknown>) {
     patch.relatedConfig = { ...prevRel, ...(patch.relatedConfig as Record<string, unknown>) };
   }
 
+  if (patch.detailNotes && typeof patch.detailNotes === 'object') {
+    const prevNotes = existing.detailNotes
+      ? JSON.parse(JSON.stringify(existing.detailNotes))
+      : {};
+    patch.detailNotes = { ...prevNotes, ...(patch.detailNotes as Record<string, unknown>) };
+  }
+
   return Product.findByIdAndUpdate(
     id,
     { $set: patch },

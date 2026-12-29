@@ -198,14 +198,14 @@ function FullscreenLightbox({
               key={i}
               type="button"
               onClick={() => { setScale(1); setIdx(i); }}
-              className={`w-16 h-14 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
+              className={`w-14 aspect-[4/5] rounded-lg overflow-hidden border-2 shrink-0 bg-white transition-all ${
                 i === idx ? 'border-[#c9a96e]' : 'border-transparent opacity-50 hover:opacity-80'
               }`}
             >
               <img
                 src={optimizeImageUrl(im.url, { width: 200 })}
                 alt={im.alt}
-                className={`w-full h-full ${im.isTechDrawing ? 'object-contain bg-white p-1' : 'object-cover'}`}
+                className="w-full h-full object-contain"
               />
             </button>
           ))}
@@ -408,6 +408,7 @@ export default function ProductDetailView({
   const [imgIdx, setImgIdx] = useState(0);
   const [qty, setQty] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxStartIdx, setLightboxStartIdx] = useState(0);
 
   // Build active gallery items cleanly from normalized slots (no empty slots!)
   const rawSlots = getNormalizedGallerySlots(product);
@@ -422,6 +423,12 @@ export default function ProductDetailView({
 
   const safeIdx = imgIdx < galleryItems.length ? imgIdx : 0;
   const activeItem = galleryItems[safeIdx] || null;
+  const dimensionIdx = galleryItems.findIndex((g) => g.slot === 4);
+
+  const openLightboxAt = (index: number) => {
+    setLightboxStartIdx(Math.max(0, Math.min(index, galleryItems.length - 1)));
+    setLightboxOpen(true);
+  };
 
   useEffect(() => {
     setImgIdx(0);
@@ -432,16 +439,12 @@ export default function ProductDetailView({
       ? Math.round((1 - product.price / product.originalPrice) * 100)
       : 0;
 
-  const isCommode = /commode|commod|water\s*closet|toilet|\bwc\b|sqat|squat/i.test(
-    `${product.category || ''} ${product.subcategory || ''} ${product.name || ''}`
-  );
   const isUndercounterBasin = /under\s*-?\s*counter/i.test(
     `${product.category || ''} ${product.subcategory || ''} ${product.name || ''} ${product.description || ''}`
   );
 
-  // Never crop Technical Drawings (Slot 04) or Undercounter Basins!
-  const activeObjectFit: 'cover' | 'contain' =
-    activeItem?.isTechDrawing || isUndercounterBasin ? 'contain' : 'cover';
+  // Preserve 4:5 portraits, legacy 1:1 images, and dimension cards without cropping or stretching
+  const activeObjectFit: 'cover' | 'contain' = 'contain';
 
   const enabledKeyFeatures = (product.keyFeatures || [])
     .filter((f) => f.enabled !== false && Boolean(f.title?.trim()))
@@ -472,18 +475,14 @@ export default function ProductDetailView({
       {lightboxOpen && galleryItems.length > 0 && (
         <FullscreenLightbox
           images={galleryItems}
-          initialIdx={safeIdx}
+          initialIdx={lightboxStartIdx}
           onClose={() => setLightboxOpen(false)}
         />
       )}
 
       {/* ══ SECTION 01: Gallery + Core Product Information ══ */}
-      <div
-        className={`grid grid-cols-1 lg:grid-cols-2 gap-12 xl:gap-14 items-start ${
-          isCommode || isUndercounterBasin || activeItem?.isTechDrawing ? '' : 'lg:items-stretch'
-        }`}
-      >
-        {/* Left: Product Image Gallery */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 xl:gap-14 items-start">
+        {/* Left: Product Image Gallery (4:5 default) */}
         <div className="flex flex-col">
           {activeItem ? (
             <ProductImageZoom
@@ -493,15 +492,11 @@ export default function ProductDetailView({
               zoomScale={2}
               priority
               objectFit={activeObjectFit}
-              onOpenFullscreen={() => setLightboxOpen(true)}
+              onOpenFullscreen={() => openLightboxAt(safeIdx)}
               className={
-                activeItem.isTechDrawing
-                  ? 'relative rounded-2xl bg-white border border-t-border mb-3 group w-full aspect-square'
-                  : isUndercounterBasin
-                    ? 'relative rounded-2xl bg-white mb-3 group w-full aspect-[5/4]'
-                    : isCommode
-                      ? 'relative rounded-2xl bg-t-card mb-3 group w-full aspect-[4/5]'
-                      : 'relative rounded-2xl bg-t-card mb-3 group flex-1 min-h-[420px]'
+                isUndercounterBasin
+                  ? 'relative rounded-2xl bg-white border border-t-border mb-3 group w-full aspect-[5/4]'
+                  : 'relative rounded-2xl bg-white border border-t-border mb-3 group w-full aspect-[4/5]'
               }
             >
               {product.badge && (
@@ -536,12 +531,12 @@ export default function ProductDetailView({
               )}
             </ProductImageZoom>
           ) : (
-            <div className="rounded-2xl bg-t-card border border-t-border aspect-square flex items-center justify-center text-t-faint mb-3">
+            <div className="rounded-2xl bg-t-card border border-t-border aspect-[4/5] flex items-center justify-center text-t-faint mb-3">
               <Package size={48} className="opacity-30" />
             </div>
           )}
 
-          {/* Thumbnails — hidden automatically if product has only 1 image */}
+          {/* Thumbnails (4:5 portrait) — hidden automatically if product has only 1 image */}
           {galleryItems.length > 1 && (
             <div className="flex gap-2.5 overflow-x-auto pb-1">
               {galleryItems.map((im, i) => (
@@ -549,7 +544,7 @@ export default function ProductDetailView({
                   key={`${im.slot}-${i}`}
                   type="button"
                   onClick={() => setImgIdx(i)}
-                  className={`relative rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
+                  className={`relative w-16 aspect-[4/5] rounded-xl overflow-hidden border-2 shrink-0 bg-white transition-all ${
                     i === safeIdx
                       ? 'border-[#c9a96e] opacity-100'
                       : 'border-t-border opacity-55 hover:opacity-90'
@@ -559,7 +554,7 @@ export default function ProductDetailView({
                     src={optimizeImageUrl(im.url, { width: 240 })}
                     alt={im.alt}
                     loading="lazy"
-                    className={`w-20 h-20 ${im.isTechDrawing ? 'object-contain bg-white p-1' : 'object-cover'}`}
+                    className={`w-full h-full object-contain ${im.isTechDrawing ? 'p-1' : ''}`}
                   />
                   {im.isTechDrawing && (
                     <span className="absolute bottom-0 inset-x-0 bg-black/80 text-[9px] text-[#c9a96e] text-center py-0.5 uppercase tracking-wider">
@@ -830,78 +825,155 @@ export default function ProductDetailView({
         </div>
       </div>
 
-      {/* ══ SECTION 02: Detailed Description & Technical Specifications ══ */}
-      {(product.descriptionDetail?.trim() || product.descriptionImage?.trim() || visibleSpecs.length > 0) && (
-        <section className="mt-20 border-t border-t-border pt-14">
-          <div
-            className={`grid grid-cols-1 gap-10 ${
-              (product.descriptionDetail?.trim() || product.descriptionImage?.trim()) && visibleSpecs.length > 0
-                ? 'lg:grid-cols-12'
-                : ''
-            }`}
-          >
-            {(product.descriptionDetail?.trim() || product.descriptionImage?.trim()) && (
-              <div className={visibleSpecs.length > 0 ? 'lg:col-span-6 space-y-6' : 'space-y-6'}>
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-px bg-[#c9a96e]" />
-                  <h2 className="text-t-primary text-2xl font-light">
-                    Product <span className="gold-text font-bold">Details</span>
+      {/* ══ SECTION 02: Product Details & Balanced Technical Specifications ══ */}
+      {(() => {
+        const flushNote = product.detailNotes?.flush?.trim() || '';
+        const finishNote = product.detailNotes?.finish?.trim() || '';
+        const fitNote = product.detailNotes?.fit?.trim() || '';
+        const hasNotes = Boolean(flushNote || finishNote);
+        const hasFitPanel = Boolean(fitNote || (dimensionIdx >= 0 && visibleSpecs.length > 0));
+        const hasDetailText = Boolean(product.descriptionDetail?.trim());
+
+        // Pick a non-duplicate 4:5 portrait photo for the balanced left column when rich spec/note content exists:
+        // prefer Slot 02 (profile view), fall back to descriptionImage if distinct, or Slot 01 when multiple gallery photos exist.
+        const slot02 = galleryItems.find((g) => g.slot === 2);
+        const slot01 = galleryItems.find((g) => g.slot === 1) || galleryItems[0];
+        const detailPhoto =
+          slot02
+            ? { url: slot02.url, alt: slot02.alt }
+            : product.descriptionImage?.trim() && product.descriptionImage.trim() !== slot01?.url
+              ? { url: product.descriptionImage.trim(), alt: `${product.name} details` }
+              : galleryItems.length > 1 && slot01
+                ? { url: slot01.url, alt: slot01.alt }
+                : null;
+
+        const hasSubstantialRightContent =
+          visibleSpecs.length >= 4 || (visibleSpecs.length > 0 && (hasNotes || hasFitPanel));
+        const showBalancedTwoCol = Boolean(detailPhoto && hasSubstantialRightContent);
+
+        if (!hasDetailText && visibleSpecs.length === 0 && !hasNotes && !hasFitPanel && !product.descriptionImage?.trim()) {
+          return null;
+        }
+
+        return (
+          <section className="mt-20 border-t border-t-border pt-14 space-y-8">
+            {/* Full-width Product Details heading & concise description */}
+            {hasDetailText && (
+              <div>
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-7 h-px bg-[#c9a96e]" />
+                  <h2 className="text-[#c9a96e] text-xl font-medium">
+                    Product <span className="text-t-primary font-light">Details</span>
                   </h2>
                 </div>
-                {product.descriptionDetail?.trim() && (
-                  <p className="text-t-secondary leading-relaxed whitespace-pre-line text-sm md:text-base">
-                    {product.descriptionDetail}
-                  </p>
-                )}
-                {product.descriptionImage?.trim() && (
-                  <div className="rounded-2xl overflow-hidden bg-t-card border border-t-border">
-                    <img
-                      src={optimizeImageUrl(product.descriptionImage, { width: 1200 })}
-                      alt={`${product.name} details`}
-                      loading="lazy"
-                      className="w-full h-auto object-cover"
-                    />
-                  </div>
-                )}
+                <p className="text-t-secondary leading-relaxed whitespace-pre-line text-sm md:text-[15px] max-w-4xl">
+                  {product.descriptionDetail}
+                </p>
               </div>
             )}
 
-            {visibleSpecs.length > 0 && (
+            {/* Balanced 42fr / 58fr row (or compact full-width block when little content exists) */}
+            {(visibleSpecs.length > 0 || hasNotes || hasFitPanel) ? (
               <div
                 className={
-                  product.descriptionDetail?.trim() || product.descriptionImage?.trim()
-                    ? 'lg:col-span-6'
-                    : ''
+                  showBalancedTwoCol
+                    ? 'grid grid-cols-1 md:grid-cols-[minmax(0,40%)_minmax(0,1fr)] lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] gap-6 lg:gap-10 items-start'
+                    : 'max-w-3xl'
                 }
               >
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-8 h-px bg-[#c9a96e]" />
-                  <h2 className="text-t-primary text-2xl font-light">
-                    Technical <span className="gold-text font-bold">Specifications</span>
-                  </h2>
-                </div>
-                <div className="bg-t-card border border-t-border rounded-2xl overflow-hidden">
-                  <table className="w-full text-sm">
-                    <tbody className="divide-y divide-t-border">
-                      {visibleSpecs.map((spec) => (
-                        <tr key={spec.id} className="hover:bg-t-elevated/60 transition-colors">
-                          <th className="text-left font-medium text-t-muted px-5 py-3.5 w-2/5 bg-t-surface/40">
-                            {spec.name}
-                          </th>
-                          <td className="text-t-primary px-5 py-3.5">
-                            {spec.value}
-                            {spec.unit?.trim() ? ` ${spec.unit.trim()}` : ''}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                {showBalancedTwoCol && detailPhoto && (
+                  <figure className="m-0 w-full max-w-[400px] md:max-w-none mx-auto md:mx-0 self-start">
+                    <div className="rounded-2xl overflow-hidden bg-white border border-t-border aspect-[4/5] w-full">
+                      <img
+                        src={optimizeImageUrl(detailPhoto.url, { width: 1000 })}
+                        alt={detailPhoto.alt}
+                        loading="lazy"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  </figure>
+                )}
+
+                <div className="flex flex-col gap-4 min-w-0">
+                  {visibleSpecs.length > 0 && (
+                    <>
+                      <div className="flex items-center gap-3">
+                        <div className="w-7 h-px bg-[#c9a96e]" />
+                        <h2 className="text-[#c9a96e] text-xl font-medium">
+                          Technical <span className="text-t-primary font-light">Specifications</span>
+                        </h2>
+                      </div>
+                      <div className="bg-t-card border border-t-border rounded-xl overflow-hidden">
+                        <table className="w-full text-sm">
+                          <tbody className="divide-y divide-t-border">
+                            {visibleSpecs.map((spec) => (
+                              <tr key={spec.id} className="hover:bg-t-elevated/60 transition-colors">
+                                <th className="text-left font-normal text-t-muted px-4 py-2.5 w-[46%]">
+                                  {spec.name}
+                                </th>
+                                <td className="text-t-primary px-4 py-2.5">
+                                  {spec.value}
+                                  {spec.unit?.trim() ? ` ${spec.unit.trim()}` : ''}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  )}
+
+                  {hasNotes && (
+                    <div className={`grid grid-cols-1 gap-3.5 ${flushNote && finishNote ? 'sm:grid-cols-2' : ''}`}>
+                      {flushNote && (
+                        <div className="p-4 rounded-xl bg-t-card border border-t-border">
+                          <b className="text-[#c9a96e] text-sm font-medium block">Tornado flush</b>
+                          <p className="text-t-secondary text-sm leading-relaxed mt-1.5">{flushNote}</p>
+                        </div>
+                      )}
+                      {finishNote && (
+                        <div className="p-4 rounded-xl bg-t-card border border-t-border">
+                          <b className="text-[#c9a96e] text-sm font-medium block">Surface finish</b>
+                          <p className="text-t-secondary text-sm leading-relaxed mt-1.5">{finishNote}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {hasFitPanel && (
+                    <div className="p-4 rounded-xl border border-[#c9a96e]/40 bg-[#c9a96e]/[0.07] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+                      <div className="min-w-0">
+                        <b className="text-[#c9a96e] text-sm font-medium block">Before installation</b>
+                        {fitNote && (
+                          <p className="text-t-secondary text-sm leading-relaxed mt-1">{fitNote}</p>
+                        )}
+                      </div>
+                      {dimensionIdx >= 0 && (
+                        <button
+                          type="button"
+                          onClick={() => openLightboxAt(dimensionIdx)}
+                          className="shrink-0 px-3.5 py-2.5 rounded-lg bg-t-surface border border-[#c9a96e]/40 text-t-primary hover:border-[#c9a96e] hover:text-[#c9a96e] text-xs font-medium transition-colors self-start sm:self-center"
+                        >
+                          View dimensions ↗
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
-            )}
-          </div>
-        </section>
-      )}
+            ) : product.descriptionImage?.trim() ? (
+              <div className="max-w-md rounded-2xl overflow-hidden bg-white border border-t-border">
+                <img
+                  src={optimizeImageUrl(product.descriptionImage, { width: 1000 })}
+                  alt={`${product.name} details`}
+                  loading="lazy"
+                  className="w-full h-auto object-contain"
+                />
+              </div>
+            ) : null}
+          </section>
+        );
+      })()}
 
       {/* ══ SECTION 03: Image 05 — Design & Aesthetics Banner ══ */}
       <ShowcaseBannerBlock banner={sc.image05} fallbackAlt={`${product.name} Design & Aesthetics`} />

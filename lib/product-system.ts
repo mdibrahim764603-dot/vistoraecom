@@ -1,6 +1,7 @@
 import type {
   IGalleryImage,
   IKeyFeature,
+  IProductDetailNotes,
   IProductSeo,
   IProductShowcase,
   IProductSpecification,
@@ -38,6 +39,7 @@ export interface ProductRecord {
   offers?: { icon: string; label: string }[];
   keyFeatures?: IKeyFeature[];
   specifications?: IProductSpecification[];
+  detailNotes?: IProductDetailNotes;
   showcase?: IProductShowcase;
   seo?: IProductSeo;
   relatedConfig?: IRelatedProductsConfig;
@@ -56,10 +58,10 @@ export interface CategoryTemplateData {
 }
 
 export const DEFAULT_GALLERY_GUIDELINES: ITemplateGalleryGuideline[] = [
-  { slot: 1, title: 'Main Product Image', hint: 'Clean primary hero product view', ratio: '1:1', resolution: '1600 × 1600 px' },
-  { slot: 2, title: 'Alternative Angle', hint: 'Side or 45-degree perspective view', ratio: '1:1', resolution: '1600 × 1600 px' },
-  { slot: 3, title: 'Close-Up / Functional View', hint: 'Surface detail, texture, or functional highlight', ratio: '1:1', resolution: '1600 × 1600 px' },
-  { slot: 4, title: 'Technical Drawing', hint: 'Dimensions and installation measurements (never cropped)', ratio: '1:1', resolution: '1600 × 1600 px' },
+  { slot: 1, title: 'Main Product Image', hint: 'Clean primary hero product view', ratio: '4:5', resolution: '1600 × 2000 px' },
+  { slot: 2, title: 'Alternative Angle', hint: 'Side or 45-degree perspective view', ratio: '4:5', resolution: '1600 × 2000 px' },
+  { slot: 3, title: 'Close-Up / Functional View', hint: 'Surface detail, texture, or functional highlight', ratio: '4:5', resolution: '1600 × 2000 px' },
+  { slot: 4, title: 'Technical Drawing', hint: 'Dimensions and installation measurements (never cropped)', ratio: '4:5', resolution: '1600 × 2000 px' },
 ];
 
 export const BUILTIN_CATEGORY_TEMPLATES: CategoryTemplateData[] = [
@@ -69,10 +71,10 @@ export const BUILTIN_CATEGORY_TEMPLATES: CategoryTemplateData[] = [
     matchKeywords: ['commode', 'commod', 'water closet', 'wc', 'toilet', 'sqating', 'squatting', 'urinal', 'sanitaryware'],
     active: true,
     galleryGuidelines: [
-      { slot: 1, title: 'Main Product Image', hint: 'Front-angle studio hero shot of commode', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 2, title: 'Open Seat / Side Angle', hint: 'Seat cover open or clean side silhouette', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 3, title: 'Flushing / Detail View', hint: 'Rimless flushing rim, button, or ceramic glaze close-up', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 4, title: 'Technical Drawing', hint: 'Exact dimensions & rough-in distance diagram', ratio: '1:1', resolution: '1600 × 1600 px' },
+      { slot: 1, title: 'Main Product Image', hint: 'Front-angle studio hero shot of commode', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 2, title: 'Open Seat / Side Angle', hint: 'Seat cover open or clean side silhouette', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 3, title: 'Flushing / Detail View', hint: 'Rimless flushing rim, button, or ceramic glaze close-up', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 4, title: 'Technical Drawing', hint: 'Exact dimensions & rough-in distance diagram', ratio: '4:5', resolution: '1600 × 2000 px' },
     ],
     fields: [
       { id: 'flushing_system', name: 'Flushing System', type: 'dropdown', options: ['Tornado / Siphonic', 'Rimless Washdown', 'Dual Flush', 'Sensor Flush'], order: 0, required: false },
@@ -90,10 +92,10 @@ export const BUILTIN_CATEGORY_TEMPLATES: CategoryTemplateData[] = [
     matchKeywords: ['basin', 'counter top', 'undercounter', 'wall hung basin', 'wudu', 'pedestal', 'art basin'],
     active: true,
     galleryGuidelines: [
-      { slot: 1, title: 'Main Product Image', hint: 'Primary 3/4 view of basin', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 2, title: 'Top View', hint: 'Overhead view showing bowl shape & tap deck', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 3, title: 'Drainage & Glaze Detail', hint: 'Close-up of waste hole, overflow & rim finish', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 4, title: 'Technical Drawing', hint: 'Cut-out & outer dimension drawing', ratio: '1:1', resolution: '1600 × 1600 px' },
+      { slot: 1, title: 'Main Product Image', hint: 'Primary 3/4 view of basin', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 2, title: 'Top View', hint: 'Overhead view showing bowl shape & tap deck', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 3, title: 'Drainage & Glaze Detail', hint: 'Close-up of waste hole, overflow & rim finish', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 4, title: 'Technical Drawing', hint: 'Cut-out & outer dimension drawing', ratio: '4:5', resolution: '1600 × 2000 px' },
     ],
     fields: [
       { id: 'basin_type', name: 'Basin Type', type: 'dropdown', options: ['Counter Top Basin', 'Art Basin', 'Undercounter Basin', 'Wall Hung Basin', 'Pedestal Basin', 'Wudu Basin'], order: 0, required: false },
@@ -111,10 +113,10 @@ export const BUILTIN_CATEGORY_TEMPLATES: CategoryTemplateData[] = [
     matchKeywords: ['faucet', 'mixer', 'tap', 'basin mixer', 'bath mixer'],
     active: true,
     galleryGuidelines: [
-      { slot: 1, title: 'Main Product Image', hint: 'Clean front-angle shot of faucet/mixer', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 2, title: 'Side Profile', hint: 'Side view showing spout reach & height', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 3, title: 'Water Flow / Finish Detail', hint: 'Aerator, handle, or PVD surface close-up', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 4, title: 'Technical Drawing', hint: 'Spout height, reach & mounting measurements', ratio: '1:1', resolution: '1600 × 1600 px' },
+      { slot: 1, title: 'Main Product Image', hint: 'Clean front-angle shot of faucet/mixer', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 2, title: 'Side Profile', hint: 'Side view showing spout reach & height', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 3, title: 'Water Flow / Finish Detail', hint: 'Aerator, handle, or PVD surface close-up', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 4, title: 'Technical Drawing', hint: 'Spout height, reach & mounting measurements', ratio: '4:5', resolution: '1600 × 2000 px' },
     ],
     fields: [
       { id: 'body_material', name: 'Body Material', type: 'dropdown', options: ['Solid Brass', '304 Stainless Steel', 'Zinc Alloy'], order: 0, required: false },
@@ -132,10 +134,10 @@ export const BUILTIN_CATEGORY_TEMPLATES: CategoryTemplateData[] = [
     matchKeywords: ['shower', 'hand shower', 'rain shower', 'shower system', 'geyser', 'water heater'],
     active: true,
     galleryGuidelines: [
-      { slot: 1, title: 'Main Product Image', hint: 'Full vertical view of shower set', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 2, title: 'Alternative Angle', hint: 'Wall-installed or angled profile view', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 3, title: 'Controls / Spray Detail', hint: 'Close-up of diverter, rain head, or digital panel', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 4, title: 'Technical Drawing', hint: 'Pipe spacing & height diagram', ratio: '1:1', resolution: '1600 × 1600 px' },
+      { slot: 1, title: 'Main Product Image', hint: 'Full vertical view of shower set', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 2, title: 'Alternative Angle', hint: 'Wall-installed or angled profile view', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 3, title: 'Controls / Spray Detail', hint: 'Close-up of diverter, rain head, or digital panel', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 4, title: 'Technical Drawing', hint: 'Pipe spacing & height diagram', ratio: '4:5', resolution: '1600 × 2000 px' },
     ],
     fields: [
       { id: 'spray_modes', name: 'Spray Modes', type: 'multiselect', options: ['Rainfall', 'Waterfall', 'Hand Shower', 'Body Jets', 'Bidet Spray'], order: 0, required: false },
@@ -151,10 +153,10 @@ export const BUILTIN_CATEGORY_TEMPLATES: CategoryTemplateData[] = [
     matchKeywords: ['sink', 'kitchen sink', 'kitchenware'],
     active: true,
     galleryGuidelines: [
-      { slot: 1, title: 'Main Product Image', hint: 'Primary angle showing sink bowl & accessories', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 2, title: 'Top / Installed View', hint: 'Overhead view with waterfall/faucet setup', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 3, title: 'Material & Drain Detail', hint: 'Honeycomb nano coating, drain & cup washer detail', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 4, title: 'Technical Drawing', hint: 'Outer size, bowl depth & cutout dimensions', ratio: '1:1', resolution: '1600 × 1600 px' },
+      { slot: 1, title: 'Main Product Image', hint: 'Primary angle showing sink bowl & accessories', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 2, title: 'Top / Installed View', hint: 'Overhead view with waterfall/faucet setup', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 3, title: 'Material & Drain Detail', hint: 'Honeycomb nano coating, drain & cup washer detail', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 4, title: 'Technical Drawing', hint: 'Outer size, bowl depth & cutout dimensions', ratio: '4:5', resolution: '1600 × 2000 px' },
     ],
     fields: [
       { id: 'bowl_type', name: 'Bowl Type', type: 'dropdown', options: ['Single Bowl', 'Double Bowl', 'Workstation / Waterfall Sink'], order: 0, required: false },
@@ -171,10 +173,10 @@ export const BUILTIN_CATEGORY_TEMPLATES: CategoryTemplateData[] = [
     matchKeywords: ['burner', 'hob', 'gas stove', 'stove'],
     active: true,
     galleryGuidelines: [
-      { slot: 1, title: 'Main Product Image', hint: 'Top-angle hero view of gas burner', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 2, title: 'Side / Flame View', hint: 'Installed countertop view with burners active', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 3, title: 'Burner & Knob Detail', hint: 'Close-up of brass burner cap, pan support & knobs', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 4, title: 'Technical Drawing', hint: 'Glass top & countertop cut-out dimensions', ratio: '1:1', resolution: '1600 × 1600 px' },
+      { slot: 1, title: 'Main Product Image', hint: 'Top-angle hero view of gas burner', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 2, title: 'Side / Flame View', hint: 'Installed countertop view with burners active', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 3, title: 'Burner & Knob Detail', hint: 'Close-up of brass burner cap, pan support & knobs', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 4, title: 'Technical Drawing', hint: 'Glass top & countertop cut-out dimensions', ratio: '4:5', resolution: '1600 × 2000 px' },
     ],
     fields: [
       { id: 'burner_count', name: 'Burner Count', type: 'dropdown', options: ['2 Burners', '3 Burners', '4 Burners', '5 Burners'], order: 0, required: false },
@@ -190,10 +192,10 @@ export const BUILTIN_CATEGORY_TEMPLATES: CategoryTemplateData[] = [
     matchKeywords: ['hood', 'chimney', 'range hood'],
     active: true,
     galleryGuidelines: [
-      { slot: 1, title: 'Main Product Image', hint: 'Front studio view of kitchen chimney hood', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 2, title: 'Angle / Installed View', hint: 'Mounted above hob showing chimney profile', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 3, title: 'Touch / Filter Detail', hint: 'Gesture/touch control panel & baffle filter detail', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 4, title: 'Technical Drawing', hint: 'Hood width, duct size & mounting height diagram', ratio: '1:1', resolution: '1600 × 1600 px' },
+      { slot: 1, title: 'Main Product Image', hint: 'Front studio view of kitchen chimney hood', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 2, title: 'Angle / Installed View', hint: 'Mounted above hob showing chimney profile', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 3, title: 'Touch / Filter Detail', hint: 'Gesture/touch control panel & baffle filter detail', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 4, title: 'Technical Drawing', hint: 'Hood width, duct size & mounting height diagram', ratio: '4:5', resolution: '1600 × 2000 px' },
     ],
     fields: [
       { id: 'suction_power', name: 'Suction Power', type: 'text', unit: 'm³/h', order: 0, required: false },
@@ -209,10 +211,10 @@ export const BUILTIN_CATEGORY_TEMPLATES: CategoryTemplateData[] = [
     matchKeywords: ['mirror', 'led mirror'],
     active: true,
     galleryGuidelines: [
-      { slot: 1, title: 'Main Product Image', hint: 'Front lit view of LED mirror', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 2, title: 'Lighting Modes View', hint: 'Warm / Neutral / Cool backlit comparison', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 3, title: 'Touch Sensor / Anti-Fog', hint: 'Close-up of touch button & bevel edge', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 4, title: 'Technical Drawing', hint: 'Width, height & wall-bracket mounting diagram', ratio: '1:1', resolution: '1600 × 1600 px' },
+      { slot: 1, title: 'Main Product Image', hint: 'Front lit view of LED mirror', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 2, title: 'Lighting Modes View', hint: 'Warm / Neutral / Cool backlit comparison', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 3, title: 'Touch Sensor / Anti-Fog', hint: 'Close-up of touch button & bevel edge', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 4, title: 'Technical Drawing', hint: 'Width, height & wall-bracket mounting diagram', ratio: '4:5', resolution: '1600 × 2000 px' },
     ],
     fields: [
       { id: 'mirror_type', name: 'Mirror Type', type: 'dropdown', options: ['Backlit LED', 'Front-Lit LED', 'Dual-Lit LED', 'Frameless Copper-Free'], order: 0, required: false },
@@ -229,10 +231,10 @@ export const BUILTIN_CATEGORY_TEMPLATES: CategoryTemplateData[] = [
     matchKeywords: ['accessories', 'towel', 'soap', 'waste', 'dispenser', 'rack', 'holder'],
     active: true,
     galleryGuidelines: [
-      { slot: 1, title: 'Main Product Image', hint: 'Clean studio view of accessory set/piece', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 2, title: 'Alternative Angle', hint: 'Side or wall-mounted angle', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 3, title: 'Finish & Hardware Detail', hint: 'Close-up of metal finish & concealed screws', ratio: '1:1', resolution: '1600 × 1600 px' },
-      { slot: 4, title: 'Technical Drawing', hint: 'Exact mounting measurements', ratio: '1:1', resolution: '1600 × 1600 px' },
+      { slot: 1, title: 'Main Product Image', hint: 'Clean studio view of accessory set/piece', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 2, title: 'Alternative Angle', hint: 'Side or wall-mounted angle', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 3, title: 'Finish & Hardware Detail', hint: 'Close-up of metal finish & concealed screws', ratio: '4:5', resolution: '1600 × 2000 px' },
+      { slot: 4, title: 'Technical Drawing', hint: 'Exact mounting measurements', ratio: '4:5', resolution: '1600 × 2000 px' },
     ],
     fields: [
       { id: 'material', name: 'Material', type: 'dropdown', options: ['304 Stainless Steel', 'Solid Brass', 'Space Aluminum', 'Tempered Glass'], order: 0, required: false },

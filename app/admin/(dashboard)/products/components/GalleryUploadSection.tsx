@@ -227,8 +227,8 @@ export default function GalleryUploadSection({
                 )}
               </div>
 
-              {/* Square Upload / Preview Frame */}
-              <label className="relative block aspect-square w-full rounded-xl overflow-hidden border-2 border-dashed border-t-border hover:border-[#c9a96e]/50 bg-t-surface cursor-pointer transition-colors group">
+              {/* 4:5 Upload / Preview Frame (preserves legacy images without cropping) */}
+              <label className="relative block aspect-[4/5] w-full rounded-xl overflow-hidden border-2 border-dashed border-t-border hover:border-[#c9a96e]/50 bg-t-surface cursor-pointer transition-colors group">
                 {st?.uploading ? (
                   <div className="absolute inset-0 flex flex-col items-center justify-center p-4 bg-black/75 z-10">
                     <div className="w-7 h-7 border-2 border-[#c9a96e] border-t-transparent rounded-full animate-spin mb-2" />
@@ -247,7 +247,7 @@ export default function GalleryUploadSection({
                     <img
                       src={item.url}
                       alt={item.alt || guide.title}
-                      className={`w-full h-full ${isTech ? 'object-contain bg-white p-2' : 'object-cover'}`}
+                      className={`w-full h-full object-contain bg-white ${isTech ? 'p-2' : ''}`}
                     />
                     <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <span className="px-3 py-1.5 rounded-lg bg-[#c9a96e] text-black text-[11px] font-semibold">
