@@ -54,9 +54,17 @@ export default function AboutSection() {
                 <div className="absolute inset-0 bg-gradient-to-tr from-black/40 to-transparent" />
               </div>
 
-              <div className="absolute -bottom-6 -right-6 z-20 glass rounded-xl p-5 border border-[#c9a96e]/20 pulse-glow">
-                <p className="text-[#c9a96e] text-3xl font-black">{data.statNumber}</p>
-                <p className="text-t-secondary text-xs">{data.statLabel}</p>
+              <div
+                style={{ backgroundColor: 'rgba(12, 12, 11, 0.96)' }}
+                className="absolute -bottom-6 -right-6 z-20 rounded-xl px-6 py-5 border border-[#c9a96e]/45 shadow-[0_20px_45px_rgba(0,0,0,0.85)] backdrop-blur-md pulse-glow"
+              >
+                <p className="text-[#e0c080] text-3xl md:text-4xl font-extrabold tracking-tight leading-none">
+                  {data.statNumber}
+                </p>
+                <div className="w-8 h-px bg-[#c9a96e]/50 my-2" />
+                <p className="text-[#f5f5f0] text-xs font-medium tracking-wider uppercase">
+                  {data.statLabel}
+                </p>
               </div>
 
               <div className="absolute -top-4 -left-4 w-full h-full rounded-2xl border border-[#c9a96e]/10" />
