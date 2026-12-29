@@ -26,20 +26,16 @@ const DEFAULT: FooterConfig = {
   productLinks: [
     { text: 'Bathware', href: '/category/bathware' },
     { text: 'Kitchenware', href: '/category/kitchenware' },
-    { text: 'Tiles', href: '/category/tiles' },
-    { text: 'Sanitaryware', href: '/category/sanitaryware' },
     { text: 'Showers', href: '/category/showers' },
     { text: 'Faucets', href: '/category/faucets' },
   ],
   companyLinks: [
     { text: 'About Us', href: '/about' },
     { text: 'Careers', href: '#' },
-    { text: 'News & PR', href: '#' },
     { text: 'Sustainability', href: '#' },
-    { text: 'Investors', href: '#' },
   ],
   serviceLinks: [
-    { text: 'Free Estimation', href: '#' },
+    { text: 'Estimation', href: '#' },
     { text: 'Installation', href: '#' },
     { text: 'After-Sales', href: '#' },
     { text: 'Find a Store', href: '#' },
