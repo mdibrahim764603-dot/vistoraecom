@@ -67,9 +67,9 @@ export function DesktopMegaMenu({
 
           {hasColumns ? (
             <div className={`grid gap-8 ${hasFeatured ? 'grid-cols-12' : 'grid-cols-1'}`}>
-              {/* Left Featured Showcase (2 vertically stacked VISTORA images) */}
+              {/* Left Featured Showcase (4:5 aspect ratio VISTORA images) */}
               {hasFeatured && (
-                <div className="col-span-3 flex flex-col gap-4">
+                <div className="col-span-4 grid grid-cols-2 gap-4 items-start">
                   {data.featured.slice(0, 2).map((item) => {
                     const itemHref = item.href || `/category/${encodeURIComponent(item.slug)}`;
                     return (
@@ -77,12 +77,12 @@ export function DesktopMegaMenu({
                         key={item._id}
                         href={itemHref}
                         onClick={onNavigate}
-                        className="group relative block rounded-xl overflow-hidden border border-[#c9a96e]/20 bg-[#141413] aspect-[16/10]"
+                        className="group relative block rounded-xl overflow-hidden border border-[#c9a96e]/20 bg-[#141413] aspect-[4/5] w-full"
                       >
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                         <div className="absolute bottom-0 inset-x-0 p-3.5">
@@ -103,7 +103,7 @@ export function DesktopMegaMenu({
               )}
 
               {/* Right Multi-Column Category & Subcategory Grid */}
-              <div className={hasFeatured ? 'col-span-9' : 'col-span-12'}>
+              <div className={hasFeatured ? 'col-span-8' : 'col-span-12'}>
                 <div className={`grid ${gridColsClass} gap-x-8 gap-y-7`}>
                   {data.columns.map((col) => {
                     const colHref = col.href || `/category/${encodeURIComponent(col.slug)}`;
