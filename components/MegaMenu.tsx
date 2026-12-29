@@ -44,9 +44,9 @@ export function DesktopMegaMenu({
     >
       <div
         style={{ backgroundColor: '#0b0b0a' }}
-        className="w-full bg-[#0b0b0a] border-t border-[#c9a96e]/20 border-b border-[#c9a96e]/30 shadow-[0_28px_70px_rgba(0,0,0,0.95)] max-h-[calc(100vh-5rem)] overflow-y-auto"
+        className="w-full bg-[#0b0b0a] border-t border-[#c9a96e]/20 border-b border-[#c9a96e]/35 shadow-[0_32px_80px_rgba(0,0,0,0.95)] max-h-[calc(100vh-5rem)] overflow-y-auto"
       >
-        <div className="max-w-[1400px] mx-auto px-8 py-7">
+        <div className="max-w-[1720px] mx-auto px-8 xl:px-14 py-9">
           {/* Header strip */}
           <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#c9a96e]/15">
             <div className="flex items-center gap-3">
@@ -66,10 +66,10 @@ export function DesktopMegaMenu({
           </div>
 
           {hasColumns ? (
-            <div className={`grid gap-8 ${hasFeatured ? 'grid-cols-12' : 'grid-cols-1'}`}>
+            <div className={`grid gap-8 xl:gap-12 ${hasFeatured ? 'grid-cols-12' : 'grid-cols-1'}`}>
               {/* Left Featured Showcase (4:5 aspect ratio VISTORA images) */}
               {hasFeatured && (
-                <div className="col-span-4 grid grid-cols-2 gap-4 items-start">
+                <div className="col-span-4 grid grid-cols-2 gap-4 xl:gap-5 items-start">
                   {data.featured.slice(0, 2).map((item) => {
                     const itemHref = item.href || `/category/${encodeURIComponent(item.slug)}`;
                     return (
@@ -90,7 +90,7 @@ export function DesktopMegaMenu({
                             {item.eyebrow || 'Featured'}
                           </p>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[#f5f5f0] text-sm font-semibold tracking-wide group-hover:text-[#c9a96e] transition-colors line-clamp-1">
+                            <span className="text-[#f5f5f0] text-sm font-semibold tracking-wide leading-tight group-hover:text-[#c9a96e] transition-colors line-clamp-2">
                               {item.name}
                             </span>
                             <ArrowRight size={13} className="text-[#c9a96e] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -104,7 +104,7 @@ export function DesktopMegaMenu({
 
               {/* Right Multi-Column Category & Subcategory Grid */}
               <div className={hasFeatured ? 'col-span-8' : 'col-span-12'}>
-                <div className={`grid ${gridColsClass} gap-x-8 gap-y-7`}>
+                <div className={`grid ${gridColsClass} gap-x-8 xl:gap-x-10 gap-y-8`}>
                   {data.columns.map((col) => {
                     const colHref = col.href || `/category/${encodeURIComponent(col.slug)}`;
                     return (
@@ -112,9 +112,9 @@ export function DesktopMegaMenu({
                         <Link
                           href={colHref}
                           onClick={onNavigate}
-                          className="group inline-flex items-center justify-between w-full pb-2.5 mb-3 border-b border-[#c9a96e]/20 text-[#c9a96e] font-semibold text-xs tracking-[0.18em] uppercase hover:text-[#e8d5b0] transition-colors"
+                          className="group inline-flex items-center justify-between gap-2 w-full pb-2.5 mb-3 border-b border-[#c9a96e]/20 text-[#c9a96e] font-semibold text-xs tracking-[0.16em] uppercase hover:text-[#e8d5b0] transition-colors"
                         >
-                          <span className="truncate">{col.name}</span>
+                          <span className="leading-snug">{col.name}</span>
                           <ArrowRight size={12} className="opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                         </Link>
 

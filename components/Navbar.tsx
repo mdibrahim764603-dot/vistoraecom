@@ -149,6 +149,15 @@ export default function Navbar() {
 
   return (
     <>
+      {/* Dimmed & blurred page backdrop while desktop mega menu is open */}
+      <div
+        aria-hidden="true"
+        onClick={() => setOpenMega(null)}
+        className={`hidden lg:block fixed inset-x-0 top-20 bottom-0 z-40 bg-black/70 backdrop-blur-[6px] transition-opacity duration-300 ${
+          openMega !== null ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      />
+
       <nav
         ref={navRef}
         className={`sticky top-0 inset-x-0 z-50 w-full transition-all duration-500 ${
