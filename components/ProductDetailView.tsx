@@ -214,6 +214,18 @@ function FullscreenLightbox({
   );
 }
 
+function isDarkHexColor(color?: string): boolean {
+  if (!color) return false;
+  const hex = color.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(hex)) return false;
+  const full = hex.length === 3 ? hex.split('').map((c) => c + c).join('') : hex;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.45;
+}
+
 /* ── Full-Width Cinematic Showcase Banner (Image 05 & Image 08) ── */
 function ShowcaseBannerBlock({
   banner,
@@ -254,40 +266,51 @@ function ShowcaseBannerBlock({
   const desktopPos = posMap[banner.textPosition || 'left'] || posMap.left;
   const mobileBelow = banner.mobileTextPosition === 'below';
   const overlayOpacity = Math.min(90, Math.max(0, banner.overlayOpacity ?? 55)) / 100;
+  const usesDarkText = isDarkHexColor(banner.textColor);
 
-  const textBlock = hasText ? (
-    <div
-      className={`max-w-xl flex flex-col gap-3 ${alignClass}`}
-      style={{ color: banner.textColor || '#ffffff' }}
-    >
-      {banner.subtitle?.trim() && (
-        <span className="text-[#c9a96e] text-xs font-semibold tracking-[0.28em] uppercase">
-          {banner.subtitle}
-        </span>
-      )}
-      {banner.heading?.trim() && (
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-light leading-tight">
-          {banner.heading}
-        </h2>
-      )}
-      {banner.description?.trim() && (
-        <p className="text-sm sm:text-base opacity-85 leading-relaxed whitespace-pre-line">
-          {banner.description}
-        </p>
-      )}
-      {showCta && (
-        <div className="pt-2">
-          <Link
-            href={banner.ctaUrl!}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#c9a96e] text-black text-xs font-bold tracking-widest uppercase hover:bg-[#e0c080] transition-colors"
+  const renderTextBlock = (forDarkCard: boolean) => {
+    if (!hasText) return null;
+    const isLightSurface = !forDarkCard && usesDarkText;
+    const resolvedTextColor = forDarkCard ? '#f5f5f0' : (banner.textColor || '#ffffff');
+
+    return (
+      <div
+        className={`max-w-xl flex flex-col gap-3 ${alignClass}`}
+        style={{ color: resolvedTextColor }}
+      >
+        {banner.subtitle?.trim() && (
+          <span
+            className={`text-xs tracking-[0.28em] uppercase ${
+              isLightSurface ? 'text-[#3b260b] font-bold' : 'text-[#c9a96e] font-semibold'
+            }`}
           >
-            <span>{banner.ctaLabel}</span>
-            <ArrowRight size={14} />
-          </Link>
-        </div>
-      )}
-    </div>
-  ) : null;
+            {banner.subtitle}
+          </span>
+        )}
+        {banner.heading?.trim() && (
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-light leading-tight">
+            {banner.heading}
+          </h2>
+        )}
+        {banner.description?.trim() && (
+          <p className="text-sm sm:text-base opacity-85 leading-relaxed whitespace-pre-line">
+            {banner.description}
+          </p>
+        )}
+        {showCta && (
+          <div className="pt-2">
+            <Link
+              href={banner.ctaUrl!}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#c9a96e] text-black text-xs font-bold tracking-widest uppercase hover:bg-[#e0c080] transition-colors"
+            >
+              <span>{banner.ctaLabel}</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <section className="mt-16">
@@ -310,14 +333,14 @@ function ShowcaseBannerBlock({
               banner.mobileTextPosition === 'overlay-center' ? 'items-center justify-center' : 'items-end justify-start'
             } ${desktopPos}`}
           >
-            {textBlock}
+            {renderTextBlock(false)}
           </div>
         )}
       </div>
 
       {hasText && mobileBelow && (
         <div className="md:hidden mt-5 bg-t-card border border-t-border rounded-2xl p-6">
-          {textBlock}
+          {renderTextBlock(true)}
         </div>
       )}
     </section>
