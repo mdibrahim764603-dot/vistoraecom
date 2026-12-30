@@ -215,16 +215,25 @@ function FullscreenLightbox({
 }
 
 /* ── Full-Width Cinematic Showcase Banner (Image 05 & Image 08) ── */
-function ShowcaseBannerBlock({ banner, fallbackAlt }: { banner: IShowcaseBanner; fallbackAlt: string }) {
+function ShowcaseBannerBlock({
+  banner,
+  fallbackAlt,
+  hideCta = false,
+}: {
+  banner: IShowcaseBanner;
+  fallbackAlt: string;
+  hideCta?: boolean;
+}) {
   if (!banner?.enabled || !banner.image?.trim()) return null;
 
+  const showCta = !hideCta && Boolean(banner.ctaEnabled && banner.ctaLabel?.trim() && banner.ctaUrl?.trim());
   const hasText =
     banner.showText !== false &&
     Boolean(
       banner.subtitle?.trim() ||
         banner.heading?.trim() ||
         banner.description?.trim() ||
-        (banner.ctaEnabled && banner.ctaLabel?.trim() && banner.ctaUrl?.trim())
+        showCta
     );
 
   const alignClass =
@@ -266,10 +275,10 @@ function ShowcaseBannerBlock({ banner, fallbackAlt }: { banner: IShowcaseBanner;
           {banner.description}
         </p>
       )}
-      {banner.ctaEnabled && banner.ctaLabel?.trim() && banner.ctaUrl?.trim() && (
+      {showCta && (
         <div className="pt-2">
           <Link
-            href={banner.ctaUrl}
+            href={banner.ctaUrl!}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#c9a96e] text-black text-xs font-bold tracking-widest uppercase hover:bg-[#e0c080] transition-colors"
           >
             <span>{banner.ctaLabel}</span>
@@ -997,7 +1006,7 @@ export default function ProductDetailView({
       )}
 
       {/* ══ SECTION 05: Image 08 — Lifestyle & Customer Benefits Banner ══ */}
-      <ShowcaseBannerBlock banner={sc.image08} fallbackAlt={`${product.name} Lifestyle`} />
+      <ShowcaseBannerBlock banner={sc.image08} fallbackAlt={`${product.name} Lifestyle`} hideCta />
 
       {/* Optional slot for Reviews strip injected by live Product Detail page */}
       {children}
