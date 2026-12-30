@@ -231,10 +231,12 @@ function ShowcaseBannerBlock({
   banner,
   fallbackAlt,
   hideCta = false,
+  contrastSubtitle = false,
 }: {
   banner: IShowcaseBanner;
   fallbackAlt: string;
   hideCta?: boolean;
+  contrastSubtitle?: boolean;
 }) {
   if (!banner?.enabled || !banner.image?.trim()) return null;
 
@@ -280,8 +282,12 @@ function ShowcaseBannerBlock({
       >
         {banner.subtitle?.trim() && (
           <span
-            className={`text-xs tracking-[0.28em] uppercase ${
-              isLightSurface ? 'text-[#3b260b] font-bold' : 'text-[#c9a96e] font-semibold'
+            className={`text-xs font-semibold opacity-100 tracking-[0.28em] uppercase ${
+              isLightSurface
+                ? 'text-[#1A1A1A]'
+                : contrastSubtitle
+                  ? 'text-[#FFFFFF]'
+                  : 'text-[#c9a96e]'
             }`}
           >
             {banner.subtitle}
@@ -1029,7 +1035,7 @@ export default function ProductDetailView({
       )}
 
       {/* ══ SECTION 05: Image 08 — Lifestyle & Customer Benefits Banner ══ */}
-      <ShowcaseBannerBlock banner={sc.image08} fallbackAlt={`${product.name} Lifestyle`} hideCta />
+      <ShowcaseBannerBlock banner={sc.image08} fallbackAlt={`${product.name} Lifestyle`} hideCta contrastSubtitle />
 
       {/* Optional slot for Reviews strip injected by live Product Detail page */}
       {children}
