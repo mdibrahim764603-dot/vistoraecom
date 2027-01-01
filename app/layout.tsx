@@ -5,6 +5,7 @@ import './globals.css';
 import ThemeProvider from '@/components/ThemeProvider';
 import StickyContactButtons from '@/components/StickyContactButtons';
 import FacebookPixel from '@/components/FacebookPixel';
+import VisitorTracker from '@/components/VisitorTracker';
 import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from '@/lib/seo';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
@@ -83,6 +84,7 @@ gtag('config', '${GA_ID}');`}
         </noscript>
         <ThemeProvider>
           <FacebookPixel />
+          <VisitorTracker />
           {children}
           <StickyContactButtons />
           <script

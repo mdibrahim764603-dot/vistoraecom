@@ -30,6 +30,7 @@ const PUBLIC_PREFIXES = [
   '/api/branding',               // public site logo configuration
   '/api/tracking-config',        // public Facebook Pixel configuration
   '/api/meta/capi',              // public browser-to-server conversion events
+  '/api/analytics/track',        // public visitor & live user analytics tracking
   '/robots.txt',                 // search engine crawl rules
   '/sitemap.xml',                // search engine URL index
   '/api/reviews',                // public product reviews

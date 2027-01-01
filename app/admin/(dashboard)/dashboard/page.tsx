@@ -1,7 +1,10 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ShoppingBag, Grid3X3, Image as ImageIcon, ShoppingCart, ArrowUpRight, Layers, Package } from 'lucide-react';
+import {
+  ShoppingBag, Grid3X3, Image as ImageIcon, ShoppingCart,
+  ArrowUpRight, Layers, Package, Activity, Users, Eye,
+} from 'lucide-react';
 import AdminShell, { ToastState } from '../components/AdminShell';
 
 interface Order {
@@ -12,6 +15,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const [toast, setToast] = useState<ToastState>(null);
   const [stats, setStats] = useState({ products: 0, categories: 0, hero: 0, orders: 0, revenue: 0, pending: 0 });
+  const [analytics, setAnalytics] = useState({ liveUsers: 0, totalUsers: 0, todayUsers: 0, totalPageViews: 0 });
 
   useEffect(() => {
     Promise.all([
@@ -24,7 +28,22 @@ export default function DashboardPage() {
       const revenue = orders.filter(x => x.status !== 'cancelled').reduce((s, x) => s + x.total, 0);
       const pending = orders.filter(x => x.status === 'pending').length;
       setStats({ products: p.data?.length || 0, categories: c.data?.length || 0, hero: h.data?.length || 0, orders: orders.length, revenue, pending });
-    });
+    }).catch(() => {});
+
+    const fetchAnalytics = () => {
+      fetch('/api/admin/analytics?range=7d', { cache: 'no-store' })
+        .then(r => r.json())
+        .then(d => {
+          if (d.success && d.data?.summary) {
+            setAnalytics(d.data.summary);
+          }
+        })
+        .catch(() => {});
+    };
+
+    fetchAnalytics();
+    const timer = setInterval(fetchAnalytics, 15000);
+    return () => clearInterval(timer);
   }, []);
 
   const cards = [
@@ -35,15 +54,61 @@ export default function DashboardPage() {
   ];
 
   const quickActions = [
+    { label: 'Live Analytics', href: '/admin/analytics',  Icon: Activity     },
     { label: 'View Orders',    href: '/admin/orders',     Icon: ShoppingCart },
     { label: 'Add Product',    href: '/admin/products',   Icon: Package      },
     { label: 'Add Category',   href: '/admin/categories', Icon: Layers       },
-    { label: 'Add Hero Slide', href: '/admin/hero',       Icon: ImageIcon    },
   ];
 
   return (
     <AdminShell title="Overview" toast={toast} setToast={setToast}>
       <h2 className="text-xl font-semibold text-t-primary mb-6">Dashboard Overview</h2>
+
+      {/* Live Website Users & Traffic Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <button
+          onClick={() => router.push('/admin/analytics')}
+          className="text-left p-5 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-emerald-500/5 border border-emerald-500/25 hover:border-emerald-400/50 transition-all group"
+        >
+          <div className="flex items-center justify-between mb-1">
+            <p className="text-t-muted text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              Live Users Now
+            </p>
+            <Activity size={16} className="text-emerald-400" />
+          </div>
+          <p className="text-3xl font-bold text-emerald-400">{analytics.liveUsers.toLocaleString()}</p>
+          <p className="text-[11px] text-t-muted mt-1 flex items-center gap-1 group-hover:text-emerald-400 transition-colors">
+            Open Live Analytics <ArrowUpRight size={11} />
+          </p>
+        </button>
+
+        <button
+          onClick={() => router.push('/admin/analytics')}
+          className="text-left p-5 rounded-2xl bg-gradient-to-br from-[#c9a96e]/15 to-transparent border border-[#c9a96e]/25 hover:border-[#c9a96e]/50 transition-all group"
+        >
+          <div className="flex items-center justify-between mb-1">
+            <p className="text-t-muted text-xs uppercase tracking-wider">Total Website Users</p>
+            <Users size={16} className="text-[#c9a96e]" />
+          </div>
+          <p className="text-3xl font-bold text-t-primary">{analytics.totalUsers.toLocaleString()}</p>
+          <p className="text-[11px] text-t-muted mt-1">{analytics.todayUsers.toLocaleString()} visited today</p>
+        </button>
+
+        <button
+          onClick={() => router.push('/admin/analytics')}
+          className="text-left p-5 rounded-2xl bg-gradient-to-br from-blue-500/15 to-transparent border border-t-border hover:border-blue-400/40 transition-all group"
+        >
+          <div className="flex items-center justify-between mb-1">
+            <p className="text-t-muted text-xs uppercase tracking-wider">Total Page Views</p>
+            <Eye size={16} className="text-blue-400" />
+          </div>
+          <p className="text-3xl font-bold text-t-primary">{analytics.totalPageViews.toLocaleString()}</p>
+          <p className="text-[11px] text-t-muted mt-1 flex items-center gap-1 group-hover:text-blue-400 transition-colors">
+            View traffic charts <ArrowUpRight size={11} />
+          </p>
+        </button>
+      </div>
 
       {(stats.revenue > 0 || stats.pending > 0) && (
         <div className="grid grid-cols-2 gap-4 mb-4">

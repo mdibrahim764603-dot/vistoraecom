@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  LayoutDashboard, ShoppingBag, Grid3X3, Image as ImageIcon,
+  LayoutDashboard, Activity, ShoppingBag, Grid3X3, Image as ImageIcon,
   ShoppingCart, Eye, LogOut, Menu, HelpCircle, LayoutGrid,
   SlidersHorizontal, BookOpen, Youtube, BarChart3, Wrench, Layout, PanelTop, Palette, Settings, Layers,
 } from 'lucide-react';
@@ -11,6 +11,7 @@ import { Toast } from './ui';
 
 const NAV = [
   { href: '/admin/dashboard',          label: 'Dashboard',      Icon: LayoutDashboard   },
+  { href: '/admin/analytics',          label: 'Live Analytics', Icon: Activity          },
   { href: '/admin/products',           label: 'Products',       Icon: ShoppingBag       },
   { href: '/admin/categories',         label: 'Categories',     Icon: Grid3X3           },
   { href: '/admin/category-templates', label: 'Spec Templates', Icon: Layers            },
