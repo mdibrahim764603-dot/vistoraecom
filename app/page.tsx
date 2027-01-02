@@ -21,9 +21,6 @@ export default function Home() {
       <main>
         <HeroSection />
         <MarqueeSection />
-        <div id="new-arrivals">
-          <ProductsSection filter="newArrival" title="New Arrivals" subtitle="Just Landed" />
-        </div>
         <CategoriesSection />
         <VideoSection videoSrc="/videos/vistora-vt-0380326.mp4" />
         <div className="h-12" />
