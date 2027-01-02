@@ -4,9 +4,13 @@ import { useEffect, useState } from 'react';
 interface MarqueeItem { name: string; link: string; }
 
 const DEFAULT_ITEMS: MarqueeItem[] = [
-  'GROHE', 'KOHLER', 'TOTO', 'HANSGROHE', 'LAUFEN',
-  'VILLEROY & BOCH', 'ROCA', 'DURAVIT', 'PORCELANOSA', 'GEBERIT',
-].map(name => ({ name, link: '' }));
+  { name: 'BATHWARE', link: '/category/bathware' },
+  { name: 'KITCHENWARE', link: '/category/kitchenware' },
+  { name: 'SANITARYWARE', link: '/category/commode' },
+  { name: 'SHOWER', link: '/category/showers' },
+  { name: 'FAUCETS', link: '/category/faucets' },
+  { name: 'TILES', link: '/category/tiles' },
+];
 
 export default function MarqueeSection() {
   const [items, setItems] = useState<MarqueeItem[]>(DEFAULT_ITEMS);
