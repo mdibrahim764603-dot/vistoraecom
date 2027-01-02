@@ -12,6 +12,7 @@ import {
   type CategoryDoc,
 } from '@/lib/category-hierarchy';
 import { getProductDisplayTitle } from '@/lib/product-system';
+import { getCategoryHeroCover } from '@/lib/category-hero-covers';
 
 interface Product {
   _id: string; name: string; modelCode?: string; sku?: string; description: string; price: number;
@@ -96,15 +97,23 @@ function CategoryPageContent() {
 
   const matchedSection = MENU_SECTIONS.find((s) => s.section === slugLower);
   const isUndercounterPage = /under\s*-?\s*counter/i.test(`${slug} ${category?.name || ''}`);
+  const mappedHero = getCategoryHeroCover(slug);
+
+  const fallbackImage =
+    category?.image ||
+    (matchedSection
+      ? categories.find((c) => normKey(c.menuSection) === matchedSection.section && c.image)?.image || defaults.image
+      : defaults.image);
+
+  const explicitHeroImage = (category?.heroImage || '').trim() || mappedHero?.image || '';
+  const hasDedicatedHero = Boolean(explicitHeroImage);
 
   const info = {
     name:        (category?.name ?? defaults.name).trim(),
     description: category?.description || defaults.description,
-    image:
-      category?.image ||
-      (matchedSection
-        ? categories.find((c) => normKey(c.menuSection) === matchedSection.section && c.image)?.image || defaults.image
-        : defaults.image),
+    image:       explicitHeroImage || fallbackImage,
+    alt:         mappedHero?.alt || (category?.name ?? defaults.name).trim(),
+    mobilePos:   mappedHero?.mobilePosition || '',
   };
 
   // Build full dynamic breadcrumb chain (prepends New Arrivals when browsing New Arrivals)
@@ -251,24 +260,42 @@ function CategoryPageContent() {
       </div>
 
       {/* Hero banner */}
-      <div className="relative w-full aspect-[4/1] min-h-[200px] overflow-hidden">
+      <div className="relative w-full aspect-[4/1] min-h-[200px] overflow-hidden bg-[#0a0a0a]">
         {info.image && (
-          <img src={info.image} alt={info.name} className="w-full h-full object-cover" />
+          <img
+            src={info.image}
+            alt={info.alt}
+            style={info.mobilePos ? { objectPosition: info.mobilePos } : undefined}
+            className={`w-full h-full object-cover ${info.mobilePos ? 'md:!object-center' : ''}`}
+          />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/30" />
-        <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 max-w-7xl mx-auto">
-          <div className="flex items-center gap-4 mb-2">
-            <div className="h-px w-8 bg-[#c9a96e]/50" />
-            <span className="text-[#c9a96e] text-xs tracking-[0.3em] uppercase">
-              {isNewArrivalsOnly ? 'New Arrivals' : 'Collection'}
-            </span>
+        <div
+          className={
+            hasDedicatedHero
+              ? 'absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent sm:from-black/75 sm:via-black/25 sm:to-transparent'
+              : 'absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/30'
+          }
+        />
+        {hasDedicatedHero && (
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent md:hidden" />
+        )}
+        <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 md:p-12 max-w-7xl mx-auto">
+          <div className={hasDedicatedHero ? 'max-w-[78%] sm:max-w-[60%] md:max-w-[48%]' : ''}>
+            <div className="flex items-center gap-4 mb-2">
+              <div className="h-px w-8 bg-[#c9a96e]/50" />
+              <span className="text-[#c9a96e] text-xs tracking-[0.3em] uppercase">
+                {isNewArrivalsOnly ? 'New Arrivals' : 'Collection'}
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl md:text-5xl font-light text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+              {isNewArrivalsOnly ? `${info.name} — New Arrivals` : info.name}
+            </h1>
+            {info.description && (
+              <p className="text-white/75 mt-2 text-xs sm:text-sm md:text-base max-w-2xl drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]">
+                {info.description}
+              </p>
+            )}
           </div>
-          <h1 className="text-3xl md:text-5xl font-light text-white">
-            {isNewArrivalsOnly ? `${info.name} — New Arrivals` : info.name}
-          </h1>
-          {info.description && (
-            <p className="text-white/60 mt-2 text-sm md:text-base max-w-2xl">{info.description}</p>
-          )}
         </div>
       </div>
 

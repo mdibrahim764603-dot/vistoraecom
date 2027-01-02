@@ -10,6 +10,7 @@ export interface ICategory extends Document {
   showInMenu?: boolean;
   featuredInMenu?: boolean;
   menuImage?: string;
+  heroImage?: string;
   showOnHomepage?: boolean;
   matchAliases?: string[];
   image: string;
@@ -27,6 +28,7 @@ const CategorySchema = new Schema<ICategory>(
     showInMenu: { type: Boolean, default: true },
     featuredInMenu: { type: Boolean, default: false },
     menuImage: { type: String, default: '' },
+    heroImage: { type: String, default: '' },
     showOnHomepage: { type: Boolean, default: true },
     matchAliases: { type: [String], default: [] },
     image: { type: String, default: '' },

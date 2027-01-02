@@ -9,6 +9,7 @@ export interface CategoryDoc {
   showInMenu?: boolean;
   featuredInMenu?: boolean;
   menuImage?: string;
+  heroImage?: string;
   showOnHomepage?: boolean;
   matchAliases?: string[];
   image?: string;
