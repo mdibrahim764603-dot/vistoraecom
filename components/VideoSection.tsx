@@ -44,7 +44,7 @@ function LocalVideoPlayer({ src }: { src: string }) {
     <section className="w-full bg-[#0a0a0a] relative overflow-hidden">
       <div
         onClick={togglePlay}
-        className="relative w-full aspect-video max-h-[82vh] bg-black overflow-hidden group cursor-pointer select-none"
+        className="relative w-full aspect-video bg-black overflow-hidden group cursor-pointer select-none"
       >
         <video
           ref={videoRef}
@@ -56,7 +56,7 @@ function LocalVideoPlayer({ src }: { src: string }) {
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
           onEnded={() => setIsPlaying(false)}
-          className="absolute inset-0 w-full h-full object-contain bg-black"
+          className="w-full h-full object-cover block"
         />
 
         {/* Subtle overlay when paused */}
@@ -101,7 +101,7 @@ function LocalVideoPlayer({ src }: { src: string }) {
           onClick={toggleMute}
           aria-label={isMuted ? 'Turn music on' : 'Turn music off'}
           aria-pressed={!isMuted}
-          className="absolute bottom-4 right-4 md:bottom-6 md:right-6 z-20 flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/75 backdrop-blur-md border border-[#c9a96e]/50 text-[#f5f5f0] text-xs md:text-sm font-medium tracking-wide shadow-lg hover:bg-black/90 hover:border-[#c9a96e] transition-all duration-200"
+          className="absolute bottom-4 right-16 md:bottom-6 md:right-20 z-20 flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/75 backdrop-blur-md border border-[#c9a96e]/50 text-[#f5f5f0] text-xs md:text-sm font-medium tracking-wide shadow-lg hover:bg-black/90 hover:border-[#c9a96e] transition-all duration-200"
         >
           {isMuted ? (
             <>
