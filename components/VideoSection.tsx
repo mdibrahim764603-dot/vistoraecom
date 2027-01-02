@@ -6,9 +6,58 @@ interface VideoItem { title: string; youtubeId: string; active: boolean; }
 interface Config { enabled: boolean; videos: VideoItem[]; }
 
 function LocalVideoPlayer({ src }: { src: string }) {
+  const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    const section = sectionRef.current;
+    if (!el) return;
+
+    const muteVideo = () => {
+      if (!el.muted) {
+        el.muted = true;
+      }
+      setIsMuted(true);
+    };
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined' && section
+        ? new IntersectionObserver(
+            ([entry]) => {
+              if (!entry.isIntersecting) {
+                muteVideo();
+              }
+            },
+            { threshold: 0.25 }
+          )
+        : null;
+
+    if (observer && section) observer.observe(section);
+
+    const handleVisibility = () => {
+      if (document.hidden) muteVideo();
+    };
+    const handleOtherUnmute = (e: Event) => {
+      const custom = e as CustomEvent<string>;
+      if (custom.detail !== 'showcase') muteVideo();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', muteVideo);
+    window.addEventListener('vistora:video-unmuted', handleOtherUnmute);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', muteVideo);
+      window.removeEventListener('vistora:video-unmuted', handleOtherUnmute);
+      el.muted = true;
+      el.pause();
+    };
+  }, []);
 
   const togglePlay = () => {
     const el = videoRef.current;
@@ -16,6 +65,9 @@ function LocalVideoPlayer({ src }: { src: string }) {
 
     if (el.paused || el.ended) {
       el.muted = isMuted;
+      if (!isMuted) {
+        window.dispatchEvent(new CustomEvent('vistora:video-unmuted', { detail: 'showcase' }));
+      }
       const playPromise = el.play();
       if (playPromise !== undefined) {
         playPromise.catch(() => {
@@ -37,11 +89,14 @@ function LocalVideoPlayer({ src }: { src: string }) {
     setIsMuted(nextMuted);
     if (el) {
       el.muted = nextMuted;
+      if (!nextMuted) {
+        window.dispatchEvent(new CustomEvent('vistora:video-unmuted', { detail: 'showcase' }));
+      }
     }
   };
 
   return (
-    <section className="w-full bg-[#0a0a0a] relative overflow-hidden">
+    <section ref={sectionRef} className="w-full bg-[#0a0a0a] relative overflow-hidden">
       <div
         onClick={togglePlay}
         className="relative w-full aspect-video bg-black overflow-hidden group cursor-pointer select-none"

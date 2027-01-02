@@ -6,14 +6,59 @@ const HERO_VIDEO_SRC = '/videos/vistora-brand-film.mp4';
 
 export default function HeroSection() {
   const [isMuted, setIsMuted] = useState(true);
+  const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const el = videoRef.current;
+    const section = sectionRef.current;
     if (!el) return;
+
     el.defaultMuted = true;
     el.muted = true;
     el.play().catch(() => {});
+
+    const muteVideo = () => {
+      if (!el.muted) {
+        el.muted = true;
+      }
+      setIsMuted(true);
+    };
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined' && section
+        ? new IntersectionObserver(
+            ([entry]) => {
+              if (!entry.isIntersecting) {
+                muteVideo();
+              }
+            },
+            { threshold: 0.25 }
+          )
+        : null;
+
+    if (observer && section) observer.observe(section);
+
+    const handleVisibility = () => {
+      if (document.hidden) muteVideo();
+    };
+    const handleOtherUnmute = (e: Event) => {
+      const custom = e as CustomEvent<string>;
+      if (custom.detail !== 'hero') muteVideo();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', muteVideo);
+    window.addEventListener('vistora:video-unmuted', handleOtherUnmute);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', muteVideo);
+      window.removeEventListener('vistora:video-unmuted', handleOtherUnmute);
+      el.muted = true;
+      el.pause();
+    };
   }, []);
 
   const toggleMute = () => {
@@ -22,6 +67,9 @@ export default function HeroSection() {
     setIsMuted(nextMuted);
     if (el) {
       el.muted = nextMuted;
+      if (!nextMuted) {
+        window.dispatchEvent(new CustomEvent('vistora:video-unmuted', { detail: 'hero' }));
+      }
       if (el.paused) {
         el.play().catch(() => {});
       }
@@ -29,7 +77,7 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="relative w-full aspect-video bg-[#0a0a0a] overflow-hidden">
+    <section ref={sectionRef} className="relative w-full aspect-video bg-[#0a0a0a] overflow-hidden">
       <video
         ref={videoRef}
         src={HERO_VIDEO_SRC}
