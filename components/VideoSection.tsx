@@ -101,17 +101,17 @@ function LocalVideoPlayer({ src }: { src: string }) {
           onClick={toggleMute}
           aria-label={isMuted ? 'Turn music on' : 'Turn music off'}
           aria-pressed={!isMuted}
-          className="absolute bottom-4 right-16 md:bottom-6 md:right-20 z-20 flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/75 backdrop-blur-md border border-[#c9a96e]/50 text-[#f5f5f0] text-xs md:text-sm font-medium tracking-wide shadow-lg hover:bg-black/90 hover:border-[#c9a96e] transition-all duration-200"
+          className="absolute bottom-2 right-2 md:bottom-6 md:right-20 z-20 w-7 h-7 md:w-auto md:h-auto flex items-center justify-center md:gap-2 p-0 md:px-3.5 md:py-2 rounded-full bg-black/35 md:bg-black/75 backdrop-blur-sm md:backdrop-blur-md border border-[#c9a96e]/25 md:border-[#c9a96e]/50 text-[#c9a96e]/75 md:text-[#f5f5f0] text-xs md:text-sm font-medium tracking-wide md:shadow-lg hover:bg-black/90 hover:border-[#c9a96e] transition-all duration-200"
         >
           {isMuted ? (
             <>
-              <VolumeX size={16} className="text-[#c9a96e]" />
-              <span>Music Off</span>
+              <VolumeX className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#c9a96e]/75 md:text-[#c9a96e]" />
+              <span className="hidden md:inline">Music Off</span>
             </>
           ) : (
             <>
-              <Volume2 size={16} className="text-[#c9a96e]" />
-              <span>Music On</span>
+              <Volume2 className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#c9a96e]/75 md:text-[#c9a96e]" />
+              <span className="hidden md:inline">Music On</span>
             </>
           )}
         </button>

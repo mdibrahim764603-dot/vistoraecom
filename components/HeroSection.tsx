@@ -46,9 +46,9 @@ export default function HeroSection() {
         onClick={toggleMute}
         aria-label={isMuted ? 'Unmute cover video' : 'Mute cover video'}
         aria-pressed={!isMuted}
-        className="absolute bottom-4 right-16 md:bottom-6 md:right-20 z-20 w-10 h-10 rounded-full bg-black/60 backdrop-blur-md border border-[#c9a96e]/45 flex items-center justify-center text-[#c9a96e] hover:bg-black/85 hover:border-[#c9a96e] transition-all"
+        className="absolute bottom-2 right-2 md:bottom-6 md:right-20 z-20 w-7 h-7 md:w-10 md:h-10 rounded-full bg-black/35 md:bg-black/60 backdrop-blur-sm md:backdrop-blur-md border border-[#c9a96e]/25 md:border-[#c9a96e]/45 flex items-center justify-center text-[#c9a96e]/75 md:text-[#c9a96e] hover:bg-black/85 hover:border-[#c9a96e] transition-all"
       >
-        {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+        {isMuted ? <VolumeX className="w-3.5 h-3.5 md:w-[18px] md:h-[18px]" /> : <Volume2 className="w-3.5 h-3.5 md:w-[18px] md:h-[18px]" />}
       </button>
     </section>
   );
