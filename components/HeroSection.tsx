@@ -1,7 +1,9 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight, Volume2, VolumeX } from 'lucide-react';
+
+const HERO_VIDEO_SRC = '/videos/vistora-brand-film.mp4';
 
 const DEFAULT_SLIDES = [
   {
@@ -49,14 +51,24 @@ interface Slide {
 export default function HeroSection() {
   const [slides, setSlides] = useState<Slide[]>(DEFAULT_SLIDES);
   const [current, setCurrent] = useState(0);
+  const [isMuted, setIsMuted] = useState(true);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const heroRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     fetch('/api/hero').then(r => r.json()).then(d => {
       if (d.success && d.data?.length) setSlides(d.data);
     }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.defaultMuted = true;
+    el.muted = true;
+    el.play().catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -68,6 +80,18 @@ export default function HeroSection() {
     setCurrent((i + slides.length) % slides.length);
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => setCurrent(c => (c + 1) % slides.length), 6000);
+  };
+
+  const toggleMute = () => {
+    const el = videoRef.current;
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (el) {
+      el.muted = nextMuted;
+      if (el.paused) {
+        el.play().catch(() => {});
+      }
+    }
   };
 
   const onMouseMove = (e: React.MouseEvent) => {
@@ -85,29 +109,23 @@ export default function HeroSection() {
     <section
       ref={heroRef}
       onMouseMove={onMouseMove}
-      className="relative h-screen min-h-[600px] overflow-hidden"
+      className="relative h-screen min-h-[600px] overflow-hidden bg-[#0a0a0a]"
     >
-      {/* All slides rendered always — crossfade via opacity, no black flash */}
-      {slides.map((s, i) => (
-        <div
-          key={s._id}
-          className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
-          style={{
-            opacity: i === current ? 1 : 0,
-            transform: `translate(${mousePos.x * -20}px, ${mousePos.y * -20}px) scale(1.06)`,
-            transition: `opacity 1s ease-in-out, transform 0.1s linear`,
-            zIndex: i === current ? 1 : 0,
-          }}
-        >
-          <img
-            src={s.image}
-            alt={s.title}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
-        </div>
-      ))}
+      {/* Full-bleed looping brand film cover video */}
+      <div className="absolute inset-0 z-0">
+        <video
+          ref={videoRef}
+          src={HERO_VIDEO_SRC}
+          autoPlay
+          muted={isMuted}
+          loop
+          playsInline
+          preload="auto"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/25 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/20" />
+      </div>
 
       <div className="absolute inset-0 pointer-events-none">
         <div className="float absolute top-1/4 right-1/4 w-64 h-64 rounded-full"
@@ -174,7 +192,7 @@ export default function HeroSection() {
         </div>
       </div>
 
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
+      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
         {slides.map((_, i) => (
           <button
             key={i}
@@ -197,8 +215,29 @@ export default function HeroSection() {
         <ChevronRight size={18} />
       </button>
 
-      <div className="absolute bottom-10 right-6 z-20 text-white/30 text-sm font-mono">
-        {String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+      <div className="absolute bottom-4 right-16 md:right-20 z-20 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={toggleMute}
+          aria-label={isMuted ? 'Unmute cover video' : 'Mute cover video'}
+          aria-pressed={!isMuted}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-[#c9a96e]/40 text-white/85 text-xs font-medium tracking-wide hover:bg-black/85 hover:border-[#c9a96e] transition-all"
+        >
+          {isMuted ? (
+            <>
+              <VolumeX size={14} className="text-[#c9a96e]" />
+              <span className="hidden sm:inline">Sound Off</span>
+            </>
+          ) : (
+            <>
+              <Volume2 size={14} className="text-[#c9a96e]" />
+              <span className="hidden sm:inline">Sound On</span>
+            </>
+          )}
+        </button>
+        <span className="text-white/40 text-sm font-mono">
+          {String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+        </span>
       </div>
 
       <div className="absolute bottom-10 left-6 z-20 flex flex-col items-center gap-2">
