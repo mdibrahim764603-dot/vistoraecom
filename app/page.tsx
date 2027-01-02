@@ -25,7 +25,7 @@ export default function Home() {
           <ProductsSection filter="newArrival" title="New Arrivals" subtitle="Just Landed" />
         </div>
         <CategoriesSection />
-        <VideoSection apiEndpoint="/api/category-video-section" />
+        <VideoSection videoSrc="/videos/vistora-vt-0380326.mp4" />
         <div className="h-12" />
         <LiveSlider />
         <VerticalMarquee />
@@ -36,7 +36,6 @@ export default function Home() {
         <AboutSection />
         <ServicesSection />
         <FAQSection />
-        <VideoSection />
       </main>
       <Footer />
     </>
